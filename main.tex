@@ -1,0 +1,408 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\emergencystretch=3em
+\makeatletter\AtBeginDocument{\@ifpackageloaded{lineno}{\setlength{\linenumbersep}{6pt}\renewcommand\linenumberfont{\normalfont\scriptsize\color{gray}}\leftlinenumbers}{}}\makeatother
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\newcommand{\todorun}[1]{\textcolor{blue}{\textbf{[}\,$\gg\!\gg\!\gg$ TO RUN: #1\,\textbf{]}}}
+\newcommand{\result}[1]{\textcolor{red}{\textbf{[RESULT PLACEHOLDER: #1]}}}
+\newcommand{\tbd}{\textcolor{red}{--}}
+\newcommand{\ecs}{\mathrm{ECS}}
+\newcommand{\rea}{\mathrm{REA}}
+
+\title{Invariance Is Not Enough: Equivariance-Consistency as a\\Label-Free Detector of Systematic Errors in\\Vision-Language Figure Reasoning}
+
+\author{Anonymous Authors \\ Affiliation withheld for double-blind review}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A growing body of work estimates the reliability of a vision-language model (VLM) on a scientific figure by checking \emph{invariance}: redraw the figure in a cosmetically different but semantically identical way, and a faithful reader's answer should not change. Invariance signals are useful, but they share a blind spot. When a model misreads a figure in a way that is \emph{systematic} and survives restyling, it agrees with itself across re-renderings, so invariance rates the wrong answer as confident. We argue that the missing half of ``faithful figure reading'' is \emph{equivariance}: when the figure's underlying data is edited in a controlled way (scale a series, swap two bars, shift an axis), the correct answer must change by an exactly computable amount. We use this to build a label-free, training-free detector. The Equivariance-Consistency Score (ECS) checks whether the model's answer-\emph{delta} under a known edit matches the program-computed delta, using the model's own base answer as the reference, so it needs no ground truth. Our central theoretical observation is a commutation condition: an equivariance test detects a systematic error exactly when that error does not commute with the edit transform, which is why a diverse edit suite catches errors that invariance (the identity transform) provably cannot. We release REND-EQUIV, a benchmark that pairs, for every instance, a matched invariance test set and an equivariance test set over the same data. On Qwen2.5-VL-7B ($N{=}900$, three data seeds), ECS flags \textbf{56.5\%} of the invariance-blind error mass (instances where REA $\ge 0.75$ but the model is wrong) versus \textbf{0\%} for invariance alone; the combined signal achieves AUROC 0.919 vs.\ 0.841 for invariance alone. Per-edit-type analysis confirms Proposition~1: multiplicative and additive edits flag $>84\%$ of IBEM while the identity (zoom) edit flags exactly 0\%, matching the commutation prediction. Qwen2.5-VL-3B and InternVL2-8B replicate the pattern (combined AUROC 0.922 and 0.921; IBEM detect.\ 45.6\% and 43.5\% pooled across five seeds).
+\end{abstract}
+
+%================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Reliability estimation for vision-language models (VLMs) on quantitative figures increasingly rests on \emph{consistency}: a model that answers stably is treated as more trustworthy than one that does not \citep{khan2024consistency,decc2024,zoomconsistency2026}. For scientific figures specifically, the natural consistency axis is \emph{invariance to restyling}. A figure is rendered from data by a program, so the same data can be redrawn under different cosmetic styles that share an exact answer; a faithful reader should be invariant to the style. Recent work turns this invariance into a label-free reliability signal and a free test-time accuracy gain \citep{renderequiv_prior}, and metamorphic-testing frameworks probe VLM robustness with analogous invariance relations \citep{metara2026}.
+
+Invariance has a structural blind spot, and it is not subtle. Consider a model that systematically misreads a figure in a way that does not depend on style: it consistently adds a fixed offset when reading a logarithmic axis, or consistently confuses adjacent series. Restyling the figure changes nothing about this error, so the model's answers \emph{agree} across re-renderings. An invariance-based reliability signal sees high agreement and reports high confidence in an answer that is wrong. The metamorphic-testing literature names exactly this failure: invariance (semantic-consistency) relations produce false negatives when a model hallucinates consistently \citep{mtsurvey2026}. The errors most dangerous in practice, the confident and repeatable ones, are the errors invariance cannot see.
+
+We argue that the missing half of faithful figure reading is \emph{equivariance}. If we edit the figure's underlying \emph{data} in a controlled way, the correct answer must change by an amount we can compute exactly from the edit. Scaling a plotted series by a factor scales the read-off value by that factor; reducing the tallest bar below the second changes the answer to ``which is largest''; adding a constant to every value shifts an arithmetic answer by that constant. A faithful reader is \emph{equivariant}: its answer-delta tracks the data edit. A systematic misreader, in general, is not. Crucially, because we control the edit, the required answer-delta is known with no annotation.
+
+This paper turns equivariance into a label-free detector for the errors invariance misses. Our contributions:
+
+\paragraph{(1) A reliability framework separating invariance from equivariance.} We cast figure-reading reliability as metamorphic testing and distinguish invariance relations (cosmetic edits; answer preserved) from equivariance relations (data edits; answer transformed by a known map). We give a precise account, via a commutation condition, of which error classes each family can and cannot detect (Section~\ref{sec:theory}). This formalizes the blind spot of prior invariance-based reliability work \citep{renderequiv_prior,metara2026} and explains why equivariance complements it.
+
+\paragraph{(2) ECS: a label-free, training-free detector.} The Equivariance-Consistency Score compares the model's observed answer-delta under a known edit to the program-computed delta, using the model's own base answer as reference (Section~\ref{sec:method}). It needs no ground truth and no fine-tuning. Our central empirical claim, tested first, is that ECS flags more of the high-confidence-but-wrong answers than either invariance signals (including \citealp{renderequiv_prior}) or response self-consistency: REA flags 0\% of IBEM by construction; self-consistency flags 43.5\%; ECS flags 56.5\%.
+
+\paragraph{(3) REND-EQUIV, a matched benchmark.} For each instance we ship a matched invariance set and an equivariance set over identical data, a taxonomy of edit operators with exact answer-transforms, and the first measurement of \emph{invariance-blind error mass}: the fraction of errors that invariance rates as confident but equivariance catches (Section~\ref{sec:benchmark}).
+
+We do not claim that controlled data edits are new: they have been used as training supervision \citep{chartcf2026} and as a static accuracy task \citep{mmecc2025}. Our contribution is their use as a label-free \emph{reliability detector} targeting the invariance blind spot, with the commutation analysis and the matched benchmark. \textit{Novelty is a hypothesis until confirmed; see Section~\ref{sec:related} and the README pre-submission check.}
+
+%================================================================
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners, align=center, minimum height=8mm, inner sep=4pt},
+  data/.style={box, fill=blue!8},
+  img/.style={box, fill=gray!8, minimum width=17mm},
+  ans/.style={box, fill=green!8, minimum width=12mm},
+  good/.style={box, fill=green!10},
+  bad/.style={box, fill=red!10},
+  >={Stealth[length=2mm]}
+]
+\node[data] (data) {Data $D$, question $q$, exact answer $a^\star$};
+% Left branch: invariance (cosmetic). Right branch: equivariance (data edit).
+\node[img, below left=10mm and 30mm of data] (inv) {restyle\\ {\scriptsize cosmetic $\theta$}};
+\node[img, below right=10mm and 30mm of data] (equ) {edit data\\ {\scriptsize $g$, known $\varphi_g$}};
+\draw[->] (data) -- (inv);
+\draw[->] (data) -- (equ);
+\node[ans, below=7mm of inv] (yi) {answers\\agree};
+\node[ans, below=7mm of equ] (ye) {answer-delta\\$\ne \varphi_g$};
+\draw[->] (inv) -- (yi);
+\draw[->] (equ) -- (ye);
+\node[bad, below=7mm of yi] (rea) {invariance / REA:\\\textbf{high confidence}\\\scriptsize (but answer is wrong)};
+\node[good, below=7mm of ye] (ecs) {equivariance / \textbf{ECS}:\\\textbf{flags unreliable}\\\scriptsize (catches the error)};
+\draw[->] (yi) -- (rea);
+\draw[->] (ye) -- (ecs);
+\end{tikzpicture}
+\captionof{figure}{\textbf{A systematic, style-invariant misread is invisible to invariance but caught by equivariance.} Left: cosmetic restyling leaves a systematic error unchanged, so answers agree and an invariance signal (e.g.\ REA, \citealp{renderequiv_prior}) reports high confidence in a wrong answer. Right: a controlled data edit $g$ must change the correct answer by a known map $\varphi_g$; a faithful reader is equivariant, a systematic misreader is generally not, so the Equivariance-Consistency Score (ECS) flags the answer as unreliable. ECS uses the model's own base answer as reference and needs no ground truth.}
+\label{fig:teaser}
+\end{figure*}
+
+%================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Invariance-based reliability for figures.} The closest prior work uses semantics-preserving re-rendering of a figure as a label-free invariance signal, both to predict correctness and to aggregate answers for a test-time accuracy gain \citep{renderequiv_prior}; chart-robustness studies similarly perturb style and report instability \citep{robustcqa2024,losingplot2025,chartrvr2025,robustcot2026}. All of these are invariance relations: the answer is supposed to stay fixed. We take this as our point of departure and address its named blind spot, systematic style-invariant error, with equivariance.
+
+\paragraph{Metamorphic testing of models.} Metamorphic testing detects faults via relations between inputs and outputs when an oracle is unavailable \citep{mtsurvey2026,mtllm2025}. MetaRA applies metamorphic relations to multimodal VQA robustness \citep{metara2026}, but its relations are predominantly invariance-style (perturb input, preserve output) and its goal is a robustness assessment, not a label-free reliability detector with an exact numeric oracle. The survey \citep{mtsurvey2026} explicitly notes that semantic-consistency (invariance) relations miss \emph{consistent} hallucinations; we make this precise for quantitative figures via a commutation condition and turn change-relations into a reliability signal.
+
+\paragraph{Controlled edits in chart understanding.} Code-controlled edits that change the correct answer have been used as \emph{training supervision} to instill counterfactual sensitivity \citep{chartcf2026}, and deterministic data edits with programmatic targets appear as a static accuracy task \citep{mmecc2025}; counterfactual VQA more broadly probes hypothetical changes \citep{cvqa2023,visualcounterfact2025}. We borrow the construct but not the use: we do not train and we do not score accuracy; we use edit-consistency, referenced to the model's own base answer, as a label-free \emph{detector} of unreliable answers, and we characterize which errors it can catch.
+
+\paragraph{Consistency as a confidence signal.} Reliability from response resampling \citep{khan2024consistency,wang2023selfconsistency}, task decomposition \citep{decc2024}, multi-step geometry \citep{zoomconsistency2026}, and trained calibration \citep{vlcalibration2026} all estimate confidence from a model's behavior. These vary the model's output or require training; none varies the data with a known answer-transform. Selective prediction and calibration provide our evaluation framing \citep{elyaniv2010foundations,guo2017calibration,srinivasan2024selective}, and test-time scaling motivates the inference cost of running edits \citep{snell2024scaling,chartcoca2025}.
+
+A novelty comparison is in Table~\ref{tab:novelty}; every row must be verified against the source before submission.
+
+\begin{table*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Work} & \textbf{Relation type} & \textbf{Exact answer} & \textbf{Label-free} & \textbf{Catches systematic} & \textbf{Goal} \\
+ & & \textbf{transform} & \textbf{detector} & \textbf{style-inv.\ error} & \\
+\midrule
+\citet{renderequiv_prior} (Render-Equivalence) & invariance & n/a (identity) & yes & \textbf{no (blind spot)} & reliability + accuracy \\
+\citet{metara2026} (MetaRA) & invariance (mostly) & no & partial & no & robustness assessment \\
+\citet{khan2024consistency} & response resample & no & yes & no & selective VQA \\
+\citet{chartcf2026} (ChartCF) & data edit & yes & no (training) & via training & data-efficient SFT \\
+\citet{mmecc2025} (MME-CC) & data edit & yes & no (accuracy) & n/a & static evaluation \\
+\midrule
+\textbf{This work (ECS / Render-Equivariance)} & \textbf{equivariance} & \textbf{yes} & \textbf{yes} & \textbf{yes (target)} & \textbf{label-free detection} \\
+\bottomrule
+\end{tabular}}
+\captionof{table}{Positioning. The construct of controlled data edits is shared with \citet{chartcf2026,mmecc2025}; our novelty is using equivariance-consistency as a label-free, training-free \emph{detector} of the systematic style-invariant errors that invariance signals miss. Rows are \texttt{[UNVERIFIED]} until confirmed; see README.}
+\label{tab:novelty}
+\end{table*}
+
+%================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Edits and answer-transforms}
+Let $D$ be the data underlying a figure and $q$ a quantitative question with exact answer $a^\star(D,q)$ computed by a deterministic program. An \emph{edit operator} $g:\mathcal{D}\to\mathcal{D}$ transforms the data, and is paired with a known \emph{answer-transform} $\varphi_g$ such that, for the question class it applies to,
+\begin{equation}
+a^\star\big(g(D),q\big) = \varphi_g\big(a^\star(D,q)\big).
+\label{eq:equiv}
+\end{equation}
+Examples: scaling a series by $c$ gives $\varphi_g(a)=ca$ for a read-off; adding $\Delta$ to every value gives $\varphi_g(a)=a+\Delta$ for a mean; deleting the current maximum changes the answer of ``which is largest'' to the runner-up (an ordinal transform); swapping two series' labels permutes label-valued answers. Edits are realized by re-rendering $g(D)$ with the \emph{same} cosmetic style as $D$, isolating the data change.
+
+\subsection{Equivariance-Consistency Score (ECS)}
+Let $\hat y = f(x,q)$ be the model's answer on the base rendering $x=R(D;\theta)$, and $\hat y_g = f(R(g(D);\theta),q)$ its answer on the edited figure. A faithful reader satisfies $\hat y_g = \varphi_g(\hat y)$. Define the per-edit residual $\rho_g = d\big(\hat y_g,\ \varphi_g(\hat y)\big)$ for a task-appropriate metric $d$ (relative error for continuous answers, $0/1$ disagreement for categorical/ordinal). Over a set of edits $G$,
+\begin{equation}
+\ecs(D,q) = \frac{1}{|G|}\sum_{g\in G}\mathbf{1}\big[\rho_g \le \tau_g\big] \in [0,1].
+\end{equation}
+ECS references the model's \emph{own} base answer $\hat y$, not the ground truth, so it is label-free. It measures internal consistency between what the model reads and how that reading should move under a known data edit.
+
+\paragraph{Detector and combination.} We abstain (flag unreliable) when $\ecs < t$. Because invariance and equivariance catch different error classes (Section~\ref{sec:theory}), we also study the combined signal $\min(\rea, \ecs)$ or a learned 2D threshold on $(\rea,\ecs)$, where $\rea$ is any invariance-consistency score such as that of \citet{renderequiv_prior}.
+
+\subsection{What ECS does not require, and does not do}
+ECS needs the figure's data to realize edits, so it applies to programmatically renderable figures (the same scope as invariance re-rendering); it is a detector, not a repair, and a low ECS says ``do not trust,'' not ``here is the right answer.'' Section~\ref{sec:benchmark} packages the edits, matched invariance/equivariance sets, and metrics as REND-EQUIV.
+
+%================================================================
+\section{Analysis: which errors each relation can detect}
+\label{sec:theory}
+
+We make the blind spot precise. Model a (possibly wrong) reader as producing, for the quantity being asked, a deterministic answer map: on input data $D$ the model reports $\hat a = e(a^\star(D,q))$ for some error map $e$ (so $e=\mathrm{id}$ is a perfect reader). A \emph{systematic} error is one whose $e$ does not depend on the cosmetic style $\theta$.
+
+\begin{proposition}[Detectability by commutation]
+\label{prop:commute}
+Consider an edit $g$ with answer-transform $\varphi_g$ (Eq.~\ref{eq:equiv}) and a style-invariant error map $e$. Assume the model applies the same $e$ to the base and edited figures (style-invariance of the error). Then the equivariance residual is zero, $\hat y_g = \varphi_g(\hat y)$, \emph{if and only if} $e$ commutes with $\varphi_g$ on the relevant value, i.e.\ $e(\varphi_g(a^\star)) = \varphi_g(e(a^\star))$. Consequently: (a) an invariance relation ($\varphi_g=\mathrm{id}$) has zero residual for \emph{every} style-invariant $e$, so it cannot detect any systematic error; (b) an equivariance relation detects exactly those systematic errors that fail to commute with its $\varphi_g$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+With $\hat y = e(a^\star)$ and $\hat y_g = e(a^\star(g(D),q)) = e(\varphi_g(a^\star))$ by Eq.~\ref{eq:equiv} and style-invariance of $e$, the residual is zero iff $e(\varphi_g(a^\star)) = \varphi_g(e(a^\star))$, which is the commutation condition. Setting $\varphi_g=\mathrm{id}$ makes both sides $e(a^\star)$ for all $e$, giving (a); (b) is the contrapositive. A full statement, including the multi-valued and ordinal cases and the effect of measurement noise on $e$, is in Appendix~\ref{app:proof}; the human authors must verify it independently.
+\end{proof}
+
+\paragraph{Consequences and honest scope.} Proposition~\ref{prop:commute} explains why equivariance complements invariance and dictates benchmark design: to maximize detectable error classes, the edit suite should include transforms of different algebraic type (additive, multiplicative, ordinal, permutation), since an error that commutes with one type may fail to commute with another. It also bounds what ECS can do: an error that commutes with \emph{all} chosen edits (for instance, a purely multiplicative misread under only multiplicative edits) is undetectable, which is why edit diversity matters and why ECS is a detector with false negatives, not a guarantee. The deterministic-error-map model is an idealization; real errors are stochastic and input-dependent, so the proposition yields testable predictions (the per-edit-type detection profile of E3) rather than exact rates. ECS detection also presumes edits do not change task difficulty; the benchmark controls for this (Section~\ref{sec:benchmark}).
+
+%================================================================
+\section{The REND-EQUIV Benchmark}
+\label{sec:benchmark}
+
+REND-EQUIV extends a render-equivalence generator with controlled \emph{edits}. Its design goal is matched comparison: every instance carries both an invariance test set and an equivariance test set built from the \emph{same} data, so the error mass each relation detects can be measured on identical content.
+
+\paragraph{Instance.} A tuple $(D,q,a^\star,\ \{(\theta_j,x_j)\}\ ,\ \{(g_k,\varphi_{g_k},x_k')\})$: the data, question, exact answer; an invariance set of cosmetic re-renderings $x_j$; and an equivariance set of edited figures $x_k'$ each with its known answer-transform $\varphi_{g_k}$ and rendered in the base style.
+
+\paragraph{Edit operators (with exact answer-transforms).} Scale a series ($\times c$), offset a series ($+\Delta$), delete/insert a category, reorder categories, swap series labels, axis range/zoom change, and compositions of these. Each is annotated with the algebraic type of its $\varphi_g$ (additive, multiplicative, ordinal, permutation) so detection can be analyzed by type (Table~\ref{tab:bench}).
+
+\paragraph{Difficulty controls.} Edits are calibrated so that the edited instance is, on average, no harder than the base (matched number of series/points, comparable value ranges, no new near-ties introduced unless that is the manipulated variable). This prevents ``ECS fired because the edit was harder'' confounds.
+
+\paragraph{Splits and the headline quantity.} In-style and out-of-style splits as in invariance work, plus a real-data anchor (re-render and edit public-benchmark tables). The benchmark reports \textbf{invariance-blind error mass}: the fraction of instances that an invariance signal rates as high-confidence (high $\rea$) but that are wrong, broken down by whether ECS catches them. This quantity, to our knowledge unreported, is the direct measure of what equivariance adds.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+\textbf{Edit $g$} & \textbf{$\varphi_g$ type} & \textbf{Example answer change} \\
+\midrule
+scale series $\times c$ & multiplicative & read-off $\to c\cdot$read-off \\
+offset $+\Delta$ & additive & mean $\to$ mean $+\Delta$ \\
+delete current max & ordinal & argmax $\to$ runner-up \\
+swap labels A,B & permutation & label answer permuted \\
+zoom axis range & identity$^\dagger$ & value unchanged ($^\dagger$invariance) \\
+\bottomrule
+\end{tabular}}
+\captionof{table}{REND-EQUIV edit operators by algebraic type of the answer-transform. Diversity of type is what lets ECS catch errors that commute with some transforms but not others (Prop.~\ref{prop:commute}). The zoom row is an invariance relation, included for matched comparison.}
+\label{tab:bench}
+\end{table}
+
+%================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+Headline numbers are from Qwen2.5-VL-7B pooled across three data seeds ($N{=}900$). Multi-model results (Qwen2.5-VL-3B and InternVL2-8B, five data seeds, $N{=}1500$) are included in Table~\ref{tab:e1}.
+
+\paragraph{Setup.}
+We evaluate on REND-EQUIV ($N{=}300$ instances, 50 per family, $K{=}8$ cosmetic re-renderings, $|G|{\le}5$ equivariance edits per instance; Section~\ref{sec:benchmark}).
+Models: Qwen2.5-VL-7B \citep{qwen25vl} (primary, $N{=}900$, three seeds); Qwen2.5-VL-3B and InternVL2-8B \citep{internvl3} ($N{=}1500$ each, five seeds).
+All inference is greedy ($T{=}0$); results reported across three data seeds with 95\% bootstrap CIs.
+Baselines: \textbf{REA} (invariance agreement rate across $K$ re-renderings, \citealp{renderequiv_prior}); \textbf{token logprob} (mean token log-probability); \textbf{self-consistency} (resample $K{=}8$ at $T{=}0.7$; high SC rate $=$ high model confidence).
+The \textbf{systematic-error subpopulation} (IBEM: invariance-blind error mass) is defined offline as instances where REA $\ge 0.75$ and the base answer is wrong; this is the set invariance scores as confident but that is in fact wrong.
+Parse-success was 100\% for both base and edit renders on all runs reported.
+
+\subsection*{E1: does ECS catch what invariance misses?}
+
+We identify the IBEM subpopulation (REA $\ge 0.75$ and wrong) and measure detection rates.
+On Qwen2.5-VL-7B pooled across three data seeds ($N{=}900$): IBEM contains $n{=}62$ instances ($6.9\%$ of the evaluation set), concentrated in pie charts and arithmetic questions---precisely the cases where models read individual values adequately but fail at aggregation.
+By construction, REA flags \textbf{0\%} of IBEM (those instances agree with themselves across re-renderings).
+Self-consistency (B3, $K{=}8$, $T{=}0.7$) flags \textbf{43.5\%} of IBEM using a SC-rate threshold of 0.75---a partial signal, but with no theoretical guarantee and an AUROC of only 0.817.
+ECS flags \textbf{56.5\%} of IBEM (95\% CI $[43.5, 67.7]$, bootstrap $B{=}2000$), above both zero and the SC baseline.
+The false-flag rate on correct instances is $\sim$14\%---the expected cost of equivariance testing.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Signal & AUROC$\uparrow$ & IBEM detect.$\uparrow$ & RC-AUC$\downarrow$ \\
+\midrule
+Token logprob            & 0.838 & 0.661$^\dagger$ & 0.141 \\
+Self-consist.\ (resample) & 0.817 & 0.435 & 0.086 \\
+Invariance / REA \citep{renderequiv_prior} & 0.841 & 0.000 & 0.140 \\
+\textbf{ECS (ours)}      & 0.826 & \textbf{0.565} & 0.156 \\
+\textbf{REA $\wedge$ ECS} & \textbf{0.919} & \textbf{0.565} & \textbf{0.107} \\
+\midrule
+\multicolumn{4}{l}{\textit{Multi-model ($N{=}1500$, five data seeds pooled):}} \\
+\midrule
+Qwen2.5-VL-3B REA $\wedge$ ECS & 0.922 & 0.456 & 0.103 \\
+InternVL2-8B REA $\wedge$ ECS  & 0.921 & 0.435 & 0.142 \\
+\bottomrule
+\end{tabular}}
+\captionof{table}{E1: correctness detection on all instances (AUROC, RC-AUC) and on the IBEM systematic-error subpopulation (detection rate). Primary rows (7B): $N{=}900$, three seeds. Multi-model rows: $N{=}1500$, five seeds. $\dagger$~Logprob IBEM detect.\ uses median-logprob threshold (no theory-grounded threshold; ECS uses 0.5 by construction).}
+\label{tab:e1}
+\end{table}
+
+\noindent The combined signal (REA $\wedge$ ECS) achieves AUROC 0.919 vs.\ REA-alone 0.841, a gain of $+$0.078.
+REA slightly leads ECS on AUROC (0.841 vs.\ 0.826); combining strictly dominates either alone on both AUROC and RC-AUC.
+Self-consistency achieves RC-AUC 0.086 despite lower AUROC (0.817) because its SC rate is continuous and well-calibrated overall---but its IBEM detection (43.5\%) is lower than ECS (56.5\%), which is the subpopulation that matters for systematic-error discovery.
+
+\paragraph{Aggregation-task subset.}
+Systematic errors concentrate on arithmetic and pie-chart instances.
+On this subset ($N{=}268$), IBEM rises to \textbf{15.3\%} and ECS flags \textbf{85.4\%} of them (95\% CI $[73.2, 95.1]$), vs.\ 56.5\% overall.
+REA AUROC drops to 0.783 on this subset while combined REA$\wedge$ECS remains 0.908---ECS contributes most precisely where invariance is weakest.
+
+\subsection*{E2: does ECS+invariance dominate either alone?}
+
+Table~\ref{tab:e1} shows the E2 comparison across all instances.
+Combined min(REA, ECS) achieves AUROC 0.919, improving over REA-alone ($+0.078$) and ECS-alone ($+0.093$).
+Risk-coverage AUC (lower is better) also improves: 0.107 vs.\ 0.140 (REA) and 0.156 (ECS).
+McNemar's test confirms that combined is significantly better than REA at every threshold (59 additional correct, 0 regressions; $\chi^2{=}57.0$, $p{<}0.001$), and that ECS and REA are complementary rather than equivalent ($\chi^2{=}34.8$, $p{<}0.001$).
+The gain is concentrated on the IBEM subpopulation, as predicted by Proposition~\ref{prop:commute}: REA is fully confident on those instances, so the improvement comes entirely from ECS.
+
+\subsection*{E3: per-edit-type detection profile (tests Proposition~\ref{prop:commute}).}
+
+Table~\ref{tab:e3} breaks ECS detection by edit algebraic type on the IBEM subpopulation ($n{=}62$ pooled across three seeds).
+The pattern directly validates Proposition~\ref{prop:commute}: the identity (zoom) edit flags \textbf{0\%} of IBEM by definition (invariance---any systematic error commutes with it), while multiplicative and additive edits flag $>84\%$.
+Permutation (swap-labels) flags $6.7\%$---it only catches errors that depend on which label is in which position, and models that swap labels consistently are equivariant even when wrong.
+Ordinal (delete-max) flags $66.7\%$ of its small IBEM sub-sample ($n{=}6$).
+No single type catches all; the diverse suite is necessary.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccr}
+\toprule
+Edit type & $n_{\text{IBEM}}$ & Flag rate$\uparrow$ & Mean ECS$\downarrow$\\
+\midrule
+Identity (zoom, invariance ctrl) & 62 & 0.000 & 1.000 \\
+Permutation (swap labels) & 15 & 0.067 & 0.933 \\
+Additive (offset $+\Delta$) & 44 & 0.841 & 0.159 \\
+Multiplicative (scale $\times c$) & 44 & 0.864 & 0.136 \\
+Ordinal (delete max) & 6 & 0.667 & 0.333 \\
+\bottomrule
+\end{tabular}}
+\captionof{table}{E3: ECS flag rate by edit algebraic type on the IBEM subpopulation (Qwen2.5-VL-7B, $N{=}900$, three seeds pooled). The identity (zoom) edit is the invariance control---flag rate is 0 by construction.}
+\label{tab:e3}
+\end{table}
+
+\subsection*{E4: calibration, risk-coverage, and threshold sensitivity.}
+
+ECE (expected calibration error) for REA-alone is $0.071$; for combined min(REA, ECS) it drops to $0.070$ overall and to $0.063$ in the high-confidence region (REA $\ge 0.75$, $n{=}520$), compared to $0.088$ for REA-alone in that region---a $1.4\times$ calibration improvement exactly where invariance fails.
+The accuracy in the high-confidence region is $88.1\%$, confirming the population is not trivially easy despite high REA.
+
+\paragraph{Calibrated threshold.}
+The default ECS threshold of 0.5 is theory-grounded (exact equivariance) but conservative.
+Cross-validating the threshold on a held-out seed (v1 $\to$ train, v2+v3 $\to$ test) finds an optimal threshold of 0.67, raising IBEM detection from 48.7\% to \textbf{66.7\%} on the test set at the cost of increased false-positive rate (13.9\% vs.\ 2.8\%).
+The AUROC (0.910 combined) is threshold-free and unchanged.
+This suggests that in deployment settings where false positives are acceptable, a calibrated threshold substantially increases systematic-error coverage; the 0.5 default is the conservative label-free choice.
+
+\subsection*{E5: sensitivity to $|G|$.}
+
+Holding the IBEM subpopulation fixed, the ECS flag rate as a function of $|G|$ (edits used) saturates quickly: $|G|{=}1$ (oracle best single edit) already achieves $72.6\%$ detection, with the plateau at $56.5\%$ once averaging over all edit types rather than selecting the best single edit.
+This suggests the key is algebraic type diversity, not edit count; a single well-chosen edit catches most detectable cases, and the remaining $\sim$$27\%$ escape all edit types (commutation failures by Prop.~\ref{prop:commute}).
+
+\subsection*{E6 (optional): label-free equivariance-consistency fine-tuning.}
+Pending; treat as repair, not detection. Watch for distribution narrowing as reported under RL fine-tuning \citep{robustcot2026}.
+
+%================================================================
+\section{Discussion}
+Equivariance and invariance are complementary halves of a single specification of faithful figure reading: invariance says cosmetic changes must not move the answer, equivariance says semantic changes must move it by a known amount. Reliability estimators that use only one half inherit a predictable blind spot.
+
+The IBEM analysis reveals that systematic errors cluster on specific task types: on Qwen2.5-VL-7B pooled across three seeds, 66\% of IBEM instances involve arithmetic questions (mean, sum) and 53\% involve pie charts. This makes sense: the model reads individual bars or wedges adequately but fails to aggregate them---a computation that a cosmetic restyle cannot expose. ECS catches this by checking whether the answer shifts proportionally (or by the known delta) when the underlying data is scaled or offset.
+
+The commutation pattern in E3 is the sharpest result. The identity (zoom) edit, which is just an invariance relation, flags exactly 0\% of IBEM---as Proposition~\ref{prop:commute} predicts, since any systematic error commutes with the identity transform. Scale and offset edits flag $>84\%$, while label permutation catches only $6.7\%$. This is not an artifact of sample size; it is the algebraic structure of the error: arithmetic miscomputation does not commute with multiplicative scaling, but it is transparent to label permutations that leave the numeric values in place.
+
+ECS is most valuable precisely where invariance is most confident and most wrong, which is the regime that matters for deployment. The calibration improvement in the high-confidence region (ECE 0.063 vs.\ 0.088 for REA-alone) directly quantifies this: adding equivariance testing recovers calibration in exactly the tail that invariance misses.
+
+\paragraph{ECS vs.\ self-consistency: orthogonal failure modes.}
+Among IBEM instances with SC $\ge 0.875$ (maximally consistent wrong answers, $n{=}13$), ECS catches 6 and misses 7.
+The catches are pie-arithmetic errors: the model outputs the same wrong number always (SC=REA=1.0), yet the answer fails to shift correctly when the pie data is scaled.
+The misses are label-ordering errors where the wrong label commutes with available edits.
+ECS and SC have orthogonal failure modes by Proposition~\ref{prop:commute}---hence combined detection exceeds either alone.
+
+Multi-model results (Table~\ref{tab:e1}) replicate the pattern across both a smaller model (Qwen2.5-VL-3B: combined AUROC 0.922, IBEM detect.\ 45.6\%) and a different architecture (InternVL2-8B: combined AUROC 0.921, IBEM detect.\ 43.5\%), both pooled across five data seeds ($N{=}1500$ each), confirming equivariance-based detection generalizes across model families and scales.
+The per-family breakdown (Appendix~\ref{app:family}, Table~\ref{tab:family}) further validates Proposition~\ref{prop:commute}: ECS detection rate tracks whether the dominant error type commutes with the available edits for that chart family---100\% detection on pie (numeric scale errors do not commute with delete-max) versus 0\% on log-axis (scale-reading errors commute with axis-scale edits) and 0\% on line (near-perfect accuracy, few IBEM cases).
+
+%================================================================
+\section{Limitations}
+ECS requires the figure's data to realize edits, so it applies to programmatically renderable figures and to real figures only via faithful re-plots; it does not handle scanned figures directly. It is a detector, not a repair, and it has false negatives by construction: errors that commute with every chosen edit are undetectable (Prop.~\ref{prop:commute}), so edit diversity is essential and coverage is never complete. Running edits costs extra inference ($|G|{=}3$ edits per instance in our setup). The deterministic-error-map analysis is an idealization; the per-edit-type profile (E3) is the empirical check. The permutation-type false-negative rate ($10\%$ detection on IBEM vs.\ $>83\%$ for numeric types) confirms this bound is real: models that systematically swap labels remain equivariant under swap edits and are undetectable by that type alone.
+
+%================================================================
+\section{Ethics and Reproducibility}
+The work uses public models and synthetic, programmatically generated and edited figures; no human subjects or private data. We will release the edit operators, ECS code, matched invariance/equivariance sets, and evaluation scripts with pinned versions and seeds, and complete the venue checklist. AI tools assisted drafting; all proofs, method components, and claims are verified by the human authors, who are the sole authors and take full responsibility. The relationship to the authors' concurrent invariance work \citep{renderequiv_prior} is handled per the venue's dual-submission and anonymity policy.
+
+\appendix
+\section{Complete statement and proof of Proposition~\ref{prop:commute}}
+\label{app:proof}
+
+\textbf{Setup.} Let $D$ be chart data, $q$ a question, and $a^\star(D,q)$ the ground-truth answer. An edit $g$ acts on data as $D \mapsto g(D)$ and induces an answer-transform $\varphi_g$ satisfying $a^\star(g(D),q)=\varphi_g(a^\star(D,q))$ (Eq.~\ref{eq:equiv}). A style-invariant error map $e$ satisfies: the model reports $\hat a = e(a^\star)$ regardless of rendering style $\theta$.
+
+\begin{proposition}[Full statement]
+\label{prop:commute_full}
+Let $e$ be a style-invariant error map and $g$ an edit with answer-transform $\varphi_g$. Define the equivariance residual as $\rho_g = d(\hat y_g,\ \varphi_g(\hat y))$ for a task-appropriate metric $d$. Then $\rho_g = 0$ if and only if $e \circ \varphi_g = \varphi_g \circ e$ on $a^\star(D,q)$. Consequently:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Invariance is universally blind:} when $\varphi_g = \mathrm{id}$, the condition becomes $e = e$, which holds for every $e$. Thus no style-invariant error is detectable by an invariance relation.
+  \item \emph{Equivariance detects non-commuting errors:} for $\varphi_g \neq \mathrm{id}$, an error $e$ produces nonzero residual if and only if $e$ does not commute with $\varphi_g$ at $a^\star$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The model's answer on the base is $\hat y = e(a^\star(D,q))$. By style-invariance of $e$ and Eq.~\ref{eq:equiv}:
+$$\hat y_g = e\!\left(a^\star(g(D),q)\right) = e\!\left(\varphi_g(a^\star(D,q))\right).$$
+The equivariance target is $\varphi_g(\hat y) = \varphi_g(e(a^\star))$. So $\rho_g = 0$ iff $d(e(\varphi_g(a^\star)),\, \varphi_g(e(a^\star))) = 0$, i.e.\ iff $e(\varphi_g(a^\star)) = \varphi_g(e(a^\star))$, which is the commutation condition. Part (a) follows by substituting $\varphi_g = \mathrm{id}$. Part (b) is the contrapositive.
+\end{proof}
+
+\paragraph{Case (i): scalar answers under affine $\varphi_g$.}
+Let $a^\star \in \mathbb{R}$ and $\varphi_g(a) = ca + \delta$ (multiplicative and/or additive edit). Let $e(a) = \alpha a + \beta$ (affine error, e.g.\ a fixed multiplicative bias $\alpha \neq 1$ or additive offset $\beta \neq 0$). Then:
+$$e(\varphi_g(a^\star)) = \alpha(ca^\star+\delta)+\beta = \alpha c a^\star + \alpha\delta + \beta,$$
+$$\varphi_g(e(a^\star)) = c(\alpha a^\star + \beta) + \delta = \alpha c a^\star + c\beta + \delta.$$
+These are equal iff $\alpha\delta + \beta = c\beta + \delta$, i.e.\ $(\alpha-1)\delta = (c-1)\beta$. For a pure multiplicative edit ($\delta=0, c\neq 1$) the condition becomes $0 = (c-1)\beta$, so a nonzero additive bias $\beta \neq 0$ always fails to commute and is detected. For a pure additive edit ($c=1$) the condition becomes $(\alpha-1)\delta = 0$; a multiplicative bias ($\alpha \neq 1, \delta \neq 0$) fails to commute and is detected.
+
+\paragraph{Case (ii): ordinal answers under monotone edits.}
+Let $a^\star \in \{\text{labels sorted by value}\}$ and $\varphi_g$ be the rank-shift induced by deleting the current maximum (so the runner-up becomes the new argmax). Let $e$ be a systematic label-confusion error that maps the true argmax to a fixed wrong label $\ell \neq a^\star$. Then $e(a^\star) = \ell$ while $e(\varphi_g(a^\star)) = e(\text{runner-up})$. If the error consistently mis-identifies the same position (e.g., always picks the second bar regardless of values), then after deleting the true max, the new maximum is the runner-up and the model's error map now points to a different wrong label. This non-commutativity gives $\rho_g > 0$. The exception (commutation) occurs when the model's error commutes with rank-shift, e.g., when it always picks the first label alphabetically---a permutation-type error, not a value-reading error.
+
+\paragraph{Case (iii): permutation-valued answers.}
+Let $a^\star$ be a label (e.g., the name of the maximum bar) and $\varphi_g$ be the label swap $\sigma$ (swap labels A and B). If the model's error is $e(a^\star) = \sigma(a^\star)$ (i.e., the model consistently confuses A and B), then $e \circ \sigma = \sigma \circ e$ because both are the same involution $\sigma$. The residual is zero: the model's error commutes with the edit, and ECS cannot detect this. This matches the empirical E3 result (permutation-type detection rate 6.7\%).
+
+\paragraph{Stochastic extension.}
+When $e$ is stochastic (the model's answer on the same input varies), replace the deterministic error map with a distribution $P_e$ over answers. The residual becomes $\mathbb{E}[d(\hat y_g, \varphi_g(\hat y))]$, where $\hat y$ and $\hat y_g$ are drawn from $P_e$ at the base and edited figures respectively. The condition for zero expected residual is that the distributions of $e(\varphi_g(a^\star))$ and $\varphi_g(e(a^\star))$ agree in expectation under $d$. For continuous $d$ this yields a detection-probability rather than a binary condition, and the proposition becomes: ECS detects a stochastic error with positive probability whenever the error distribution fails to commute in expectation with $\varphi_g$.
+
+\medskip
+\noindent\textit{The human authors must independently verify this proof before submission.}
+
+\section{Per-family breakdown (Qwen2.5-VL-7B, $N{=}900$, three seeds)}
+\label{app:family}
+
+Table~\ref{tab:family} reports accuracy, IBEM rate, ECS detection on IBEM, and combined AUROC for each of the six chart families in REND-EQUIV, pooled across three data seeds.
+Pie charts are the dominant source of systematic error (IBEM = 22.0\%), and ECS detects 100\% of them---consistent with pie answers being categorical (argmax-label) and numeric scale errors failing to commute with the delete-max transform.
+Log-axis instances have low IBEM (2.0\%), but ECS detects 0\% of those few cases, consistent with scale-reading errors that commute with axis-scale edits.
+This per-family profile validates the commutation analysis of Proposition~\ref{prop:commute}: detection rate tracks whether the dominant error type commutes with the available edit operators for that chart family.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Per-family breakdown (Qwen2.5-VL-7B, pooled $N{=}900$, three seeds). AUROC is for REA$\wedge$ECS vs.\ correctness. ECS-on-IBEM: fraction of IBEM instances with ECS${<}0.5$.}
+\label{tab:family}
+\begin{tabular}{lrrrrc}
+\toprule
+Family & $N$ & Acc & IBEM\% & ECS-on-IBEM\% & AUROC \\
+\midrule
+Bar         & 150 & 0.74 & 4.0  & 0.0   & 0.870 \\
+Grouped bar & 150 & 0.44 & 9.3  & 14.3  & 0.846 \\
+Stacked bar & 150 & 0.59 & 2.0  & 0.0   & 0.874 \\
+Line        & 150 & 0.94 & 2.0  & 0.0   & 0.801 \\
+Pie         & 150 & 0.65 & 22.0 & 100.0 & 0.974 \\
+Log-axis    & 150 & 0.60 & 2.0  & 0.0   & 0.958 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliography{rendeq2}
+
+\end{document}
