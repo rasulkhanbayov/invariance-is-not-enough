@@ -52,14 +52,31 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import numpy as np
 
 # -- import generator from the render-equivalence project --
-sys.path.insert(0, "/home/ubuntu/render-equivalence")
-from rendeq_generator import (
-    Data, Question, Answer, Instance, Difficulty, PLOT_FAMILIES,
-    FAMILY_QUESTIONS, SAMPLERS, QUESTION_PROGRAMS, STYLE_SPACE,
-    make_instance, render_instance, sample_distinct_styles,
-    _flat_series_values, _answer_from_params, self_check_instance,
-    _answers_equal,
+# External dependency: https://github.com/rasulkhanbayov/render-equivalence
+# Pinned commit: 126f03a ("experiment done") — the last commit that changed
+# rendeq_generator.py before REND-EQUIV / this paper's results were produced.
+# Path is resolved via REND_EQUIV_REPO env var, defaulting to a sibling checkout
+# next to this repo (../render-equivalence) so a fresh clone of both repos works
+# without hardcoding a specific machine's home directory.
+_REND_EQUIV_REPO = os.environ.get(
+    "REND_EQUIV_REPO",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "render-equivalence"),
 )
+sys.path.insert(0, _REND_EQUIV_REPO)
+try:
+    from rendeq_generator import (
+        Data, Question, Answer, Instance, Difficulty, PLOT_FAMILIES,
+        FAMILY_QUESTIONS, SAMPLERS, QUESTION_PROGRAMS, STYLE_SPACE,
+        make_instance, render_instance, sample_distinct_styles,
+        _flat_series_values, _answer_from_params, self_check_instance,
+        _answers_equal,
+    )
+except ImportError as exc:
+    raise ImportError(
+        f"Could not import rendeq_generator from '{_REND_EQUIV_REPO}'. "
+        "Clone https://github.com/rasulkhanbayov/render-equivalence at commit "
+        "126f03a next to this repo, or set REND_EQUIV_REPO to its path."
+    ) from exc
 
 
 # ======================================================================

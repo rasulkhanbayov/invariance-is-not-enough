@@ -77,6 +77,50 @@ lives").
 | `renderEquiv_paper_bundle.zip` | Bundle of the prior (2-ACL) paper, kept for reference/citation purposes. |
 | `EXPERIMENT_PLAN.md` | **Stale.** Written 2026-06-25 before Phase 1–4 were built and run. Useful for the *design* of edit operators, manifest schema, and the phase gates/win-conditions, but wrong about what's done. |
 
+## Reproducibility: external dependency on `render-equivalence` (fixed 2026-07-31)
+
+`rendeq_edits.py` imports the base chart generator (`rendeq_generator.py`: plot
+families, question programs, samplers, `render_instance`/`make_instance`) from the
+**prior paper's separate repo**, not vendored into 3-ACL:
+https://github.com/rasulkhanbayov/render-equivalence.
+
+- Originally hardcoded as an absolute path, `sys.path.insert(0,
+  "/home/ubuntu/render-equivalence")` — this only worked on the exact machine it was
+  written on, and nothing in 3-ACL's README/EXPERIMENT_PLAN documented that this
+  external repo was required at all. Cloning only 3-ACL on a fresh server would hit an
+  `ImportError` inside `rendeq_edits.py` — a **hard crash**, not a silent divergence, so
+  it does not by itself explain a run that *completes* with different (lower) numbers.
+- Fixed: `rendeq_edits.py` now resolves the path via a `REND_EQUIV_REPO` env var,
+  defaulting to a sibling directory `../render-equivalence`, and raises a clear
+  `ImportError` with setup instructions if not found. Verified the import still
+  resolves correctly and works end-to-end on this machine after the change.
+- Documented in `README.md` under "External dependency: render-equivalence", including
+  the **pinned commit `126f03a`** ("experiment done" — the last commit in that repo that
+  touched `rendeq_generator.py` before this paper's numbers were produced; the current
+  HEAD `f23abac` only added `CLAUDE.md` docs on top, so it's safe too, but pin to
+  `126f03a` for exact reproduction).
+- `render-equivalence` itself is a separate, already-pushed GitHub repo
+  (`github.com/rasulkhanbayov/render-equivalence`), confirmed clean (no uncommitted or
+  unpushed changes) as of this audit — safe to delete the local
+  `/home/ubuntu/render-equivalence` checkout if needed, since GitHub has the full history.
+
+**Still not fully solved:** there is no `requirements.txt`/lockfile anywhere in 3-ACL.
+EXPERIMENT_PLAN.md only prose-documents versions (`torch 2.6.0+cu126, transformers
+5.12.1, peft 0.19.1, plotly 5.24.1, kaleido 0.2.1`). If reproducing on another server
+gives different (notably lower) numbers than the paper, the leading suspects, in order:
+1. A different/regenerated REND-EQUIV manifest (different edit-generation seed or a
+   different `render-equivalence` commit) — same code, different underlying data.
+2. `rendequiv_infer.py`'s `build_engine(..., backend="auto")` silently falls back from
+   vLLM to HF transformers on **any** exception if vLLM isn't installed/working — these
+   two backends are not guaranteed to produce identical generations for the same
+   weights/prompt, even at `temperature=0`. Check inference logs for `[engine] loading`
+   (HF path) vs. vLLM's own startup banner to see which backend actually ran.
+3. Unpinned `torch`/`transformers`/`vllm` versions differing between machines — this
+   codebase already carries hand-rolled monkeypatches for transformers 5.x meta-tensor
+   bugs specific to InternVL, a sign the stack is version-fragile.
+4. GPU architecture/precision differences (bf16 numerics aren't bit-identical across
+   GPUs) — usually a small effect, but can flip borderline parse/threshold decisions.
+
 ## Where the data actually lives (as of 2026-07-31 audit)
 
 This tripped me up earlier in this session, worth recording clearly:

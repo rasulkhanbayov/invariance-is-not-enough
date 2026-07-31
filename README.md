@@ -49,6 +49,30 @@ plus the **commutation analysis** and a **matched invariance/equivariance benchm
 (REND-EQUIV) that measures the **invariance-blind error mass** — the error fraction
 invariance rates confident but equivariance catches. Nobody reports that quantity.
 
+## External dependency: render-equivalence (required to build the dataset)
+
+`rendeq_edits.py` imports `rendeq_generator.py` (plot families, question programs,
+samplers, base rendering) from the prior paper's repo — it is **not vendored into this
+repo**. To build or regenerate REND-EQUIV you need it checked out alongside this repo:
+
+- Repo: https://github.com/rasulkhanbayov/render-equivalence
+- **Pinned commit: `126f03a`** ("experiment done") — the last commit that changed
+  `rendeq_generator.py` before the numbers in this paper's draft were produced. Later
+  commits (e.g. `f23abac`, "add claude.md") only touch docs and are safe, but pin to
+  `126f03a` if you want to reproduce the reported numbers exactly.
+- Default resolution: a sibling directory `../render-equivalence` relative to this repo
+  (i.e. clone both repos into the same parent directory). Override with the
+  `REND_EQUIV_REPO` env var if you check it out elsewhere.
+
+```bash
+git clone https://github.com/rasulkhanbayov/render-equivalence.git
+cd render-equivalence && git checkout 126f03a
+```
+
+If this dependency is missing or at the wrong path, `rendeq_edits.py` raises an
+`ImportError` with instructions — it does not silently fall back or build a different
+dataset.
+
 ## Relationship to your prior paper (important)
 
 The invariance baseline (REA) is your **own** Render-Equivalence work. In the draft it
