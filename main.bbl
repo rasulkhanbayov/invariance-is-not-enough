@@ -1,4 +1,4 @@
-\begin{thebibliography}{24}
+\begin{thebibliography}{25}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{{Anonymous}(2026)}]{renderequiv_prior}
@@ -31,6 +31,13 @@
 \newblock Learning more from less: Exploiting counterfactuals for
   data-efficient chart understanding.
 \newblock \emph{arXiv preprint arXiv:2605.10855}.
+
+\bibitem[{{ChartQA Authors}(2022)}]{masry2022chartqa}
+{ChartQA Authors}. 2022.
+\newblock Chartqa: A benchmark for question answering about charts with visual
+  and logical reasoning.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2022}.
 
 \bibitem[{Cho et~al.(2025)}]{mtllm2025}
 Steven Cho and 1 others. 2025.

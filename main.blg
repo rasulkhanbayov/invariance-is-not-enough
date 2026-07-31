@@ -10,45 +10,45 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Database file #1: rendeq2.bib
 Warning--empty booktitle in elyaniv2010foundations
-You've used 24 entries,
+You've used 25 entries,
             3764 wiz_defined-function locations,
-            837 strings with 9814 characters,
-and the built_in function-call counts, 12233 in all, are:
-= -- 1088
-> -- 421
-< -- 22
-+ -- 155
-- -- 118
-* -- 561
-:= -- 2013
-add.period$ -- 95
-call.type$ -- 24
-change.case$ -- 163
-chr.to.int$ -- 25
-cite$ -- 25
-duplicate$ -- 825
-empty$ -- 988
-format.name$ -- 159
-if$ -- 2708
+            842 strings with 10008 characters,
+and the built_in function-call counts, 12729 in all, are:
+= -- 1132
+> -- 432
+< -- 23
++ -- 159
+- -- 121
+* -- 580
+:= -- 2091
+add.period$ -- 99
+call.type$ -- 25
+change.case$ -- 171
+chr.to.int$ -- 26
+cite$ -- 26
+duplicate$ -- 863
+empty$ -- 1034
+format.name$ -- 163
+if$ -- 2820
 int.to.chr$ -- 1
 int.to.str$ -- 4
-missing$ -- 163
-newline$ -- 123
-num.names$ -- 96
-pop$ -- 410
+missing$ -- 171
+newline$ -- 128
+num.names$ -- 100
+pop$ -- 432
 preamble$ -- 1
-purify$ -- 134
+purify$ -- 139
 quote$ -- 0
-skip$ -- 784
+skip$ -- 813
 stack$ -- 0
-substring$ -- 266
-swap$ -- 283
+substring$ -- 277
+swap$ -- 296
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 216
+type$ -- 225
 warning$ -- 1
-while$ -- 72
+while$ -- 75
 width$ -- 0
-write$ -- 289
+write$ -- 301
 (There was 1 warning)

@@ -1,0 +1,27 @@
+# Secrets
+open_router_key
+*.key
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX build junk
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Claude session state
+.claude/scheduled_tasks.lock

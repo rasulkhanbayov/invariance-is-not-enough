@@ -329,9 +329,31 @@ ECS and SC have orthogonal failure modes by Proposition~\ref{prop:commute}---hen
 Multi-model results (Table~\ref{tab:e1}) replicate the pattern across both a smaller model (Qwen2.5-VL-3B: combined AUROC 0.922, IBEM detect.\ 45.6\%) and a different architecture (InternVL2-8B: combined AUROC 0.921, IBEM detect.\ 43.5\%), both pooled across five data seeds ($N{=}1500$ each), confirming equivariance-based detection generalizes across model families and scales.
 The per-family breakdown (Appendix~\ref{app:family}, Table~\ref{tab:family}) further validates Proposition~\ref{prop:commute}: ECS detection rate tracks whether the dominant error type commutes with the available edits for that chart family---100\% detection on pie (numeric scale errors do not commute with delete-max) versus 0\% on log-axis (scale-reading errors commute with axis-scale edits) and 0\% on line (near-perfect accuracy, few IBEM cases).
 
+\paragraph{Real-figure pilot (ChartQA, three models).}
+To test whether ECS transfers to real published charts and to closed frontier models, we ran a digitization-assisted pilot on ChartQA \citep{masry2022chartqa}.
+For each instance we used Qwen2.5-VL-7B to extract the data table from the real image, re-plotted in matplotlib, applied a ${\times}2$ scale edit, and queried each model on both re-plots.
+ECS remains label-free throughout: only the model's own base answer and the program-computed $\varphi_g = {\times}2$ are used; ground truth is accessed only for offline scoring.
+Results across three models (extraction success 65\%; $N{=}100$ for Qwen2.5-VL-7B, $N{=}300$ each for GPT-4o and Claude~Sonnet~4):
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & IBEM\% & ECS/IBEM & 95\% CI \\
+\midrule
+Qwen2.5-VL-7B  & 18.0 & 61.1\% & [38.9, 83.3] \\
+GPT-4o         & 18.0 & 30.8\% & [19.2, 44.2] \\
+Claude Sonnet~4 & 11.3 & 42.4\% & [27.3, 60.6] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+ECS detects systematic errors across all three models on real figures.
+The lower GPT-4o detection rate reflects a different error mode: its IBEM misses are predominantly proportional magnitude errors (reading 8484 instead of 9545), which commute with ${\times}2$---consistent with Proposition~\ref{prop:commute}.
+Edit diversity is essential: detection tracks the algebraic match between error type and edit operator, not model quality.
+
 %================================================================
 \section{Limitations}
-ECS requires the figure's data to realize edits, so it applies to programmatically renderable figures and to real figures only via faithful re-plots; it does not handle scanned figures directly. It is a detector, not a repair, and it has false negatives by construction: errors that commute with every chosen edit are undetectable (Prop.~\ref{prop:commute}), so edit diversity is essential and coverage is never complete. Running edits costs extra inference ($|G|{=}3$ edits per instance in our setup). The deterministic-error-map analysis is an idealization; the per-edit-type profile (E3) is the empirical check. The permutation-type false-negative rate ($10\%$ detection on IBEM vs.\ $>83\%$ for numeric types) confirms this bound is real: models that systematically swap labels remain equivariant under swap edits and are undetectable by that type alone.
+ECS requires the figure's data to realize edits, so it applies natively to programmatically renderable figures; for real figures it requires a digitization step (automatic or manual) to extract the underlying data before re-plotting. Our ChartQA pilot shows this is feasible at 65\% automatic extraction success, but charts with complex layouts or overlapping elements remain out of reach without manual effort. ECS does not handle scanned figures directly. It is a detector, not a repair, and it has false negatives by construction: errors that commute with every chosen edit are undetectable (Prop.~\ref{prop:commute}), so edit diversity is essential and coverage is never complete. Running edits costs extra inference ($|G|{=}3$ edits per instance in our setup). The deterministic-error-map analysis is an idealization; the per-edit-type profile (E3) is the empirical check. The permutation-type false-negative rate ($10\%$ detection on IBEM vs.\ $>83\%$ for numeric types) confirms this bound is real: models that systematically swap labels remain equivariant under swap edits and are undetectable by that type alone.
 
 %================================================================
 \section{Ethics and Reproducibility}
@@ -386,12 +408,13 @@ This per-family profile validates the commutation analysis of Proposition~\ref{p
 
 \begin{table}[h]
 \centering
-\small
-\caption{Per-family breakdown (Qwen2.5-VL-7B, pooled $N{=}900$, three seeds). AUROC is for REA$\wedge$ECS vs.\ correctness. ECS-on-IBEM: fraction of IBEM instances with ECS${<}0.5$.}
+\footnotesize
+\caption{Per-family breakdown (Qwen2.5-VL-7B, $N{=}900$). ECS/IBEM: fraction of IBEM with ECS${<}0.5$. AUROC: REA$\wedge$ECS vs.\ correctness.}
 \label{tab:family}
-\begin{tabular}{lrrrrc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Family & $N$ & Acc & IBEM\% & ECS-on-IBEM\% & AUROC \\
+Family & $N$ & Acc & IBEM\% & ECS/IBEM\% & AUROC \\
 \midrule
 Bar         & 150 & 0.74 & 4.0  & 0.0   & 0.870 \\
 Grouped bar & 150 & 0.44 & 9.3  & 14.3  & 0.846 \\
@@ -400,7 +423,7 @@ Line        & 150 & 0.94 & 2.0  & 0.0   & 0.801 \\
 Pie         & 150 & 0.65 & 22.0 & 100.0 & 0.974 \\
 Log-axis    & 150 & 0.60 & 2.0  & 0.0   & 0.958 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \bibliography{rendeq2}
