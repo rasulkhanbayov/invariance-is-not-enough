@@ -1,0 +1,9 @@
+== e1_qwen7b: N=900 IBEM=97 | pie value_read: n=41 acc=0.098 in IBEM=37 (38.1% of IBEM) ECS<0.5 on those=37/37
+   IBEM by family/qtype: {('pie', 'value_read'): np.int64(37), ('grouped_bar', 'extremum'): np.int64(22), ('log_axis', 'value_read'): np.int64(10), ('log_axis', 'arithmetic'): np.int64(6), ('stacked_bar', 'arithmetic'): np.int64(5), ('grouped_bar', 'arithmetic'): np.int64(4)}
+   pie value_read answers: {'wrong_n': 37, 'wrong_int': 37, 'wrong_unchanged_under_x2': 37, 'wrong_doubled_under_x2': 0, 'right_n': 4, 'right_int': 4, 'right_unchanged_under_x2': 4, 'right_doubled_under_x2': 0}
+== qwen3b: N=1500 IBEM=177 | pie value_read: n=75 acc=0.120 in IBEM=63 (35.6% of IBEM) ECS<0.5 on those=63/63
+   IBEM by family/qtype: {('pie', 'value_read'): np.int64(63), ('grouped_bar', 'extremum'): np.int64(29), ('log_axis', 'trend_sign'): np.int64(21), ('grouped_bar', 'arithmetic'): np.int64(10), ('log_axis', 'arithmetic'): np.int64(10), ('log_axis', 'value_read'): np.int64(9)}
+   pie value_read answers: {'wrong_n': 63, 'wrong_int': 63, 'wrong_unchanged_under_x2': 63, 'wrong_doubled_under_x2': 0, 'right_n': 9, 'right_int': 9, 'right_unchanged_under_x2': 9, 'right_doubled_under_x2': 0}
+== internvl2: N=1500 IBEM=160 | pie value_read: n=75 acc=0.120 in IBEM=64 (40.0% of IBEM) ECS<0.5 on those=64/64
+   IBEM by family/qtype: {('pie', 'value_read'): np.int64(64), ('grouped_bar', 'extremum'): np.int64(24), ('line', 'comparison'): np.int64(13), ('bar', 'value_read'): np.int64(7), ('grouped_bar', 'arithmetic'): np.int64(7), ('log_axis', 'value_read'): np.int64(6)}
+   pie value_read answers: {'wrong_n': 64, 'wrong_int': 64, 'wrong_unchanged_under_x2': 64, 'wrong_doubled_under_x2': 0, 'right_n': 9, 'right_int': 9, 'right_unchanged_under_x2': 9, 'right_doubled_under_x2': 0}

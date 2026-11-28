@@ -1,0 +1,24 @@
+{
+  "n_scored": 300,
+  "n_ibem": 39,
+  "data_seed": 0,
+  "matched_fpr_0.14": {
+    "self-consistency": {
+      "detection": 0.23076923076923078,
+      "realized_fpr": 0.11650485436893204,
+      "threshold": 0.875
+    },
+    "semantic entropy": {
+      "detection": 0.2564102564102564,
+      "realized_fpr": 0.12135922330097088,
+      "threshold": -0.21075809614719845
+    },
+    "REA": {
+      "detection": 0.0,
+      "realized_fpr": 0.06310679611650485,
+      "threshold": 0.5714285714285714
+    }
+  },
+  "auroc_self_consistency": 0.7046581284858501,
+  "auroc_semantic_entropy": 0.7579787234042553
+}

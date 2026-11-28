@@ -1,0 +1,20 @@
+== step 1: as in the paper (every scored question)
+scale, all             gpt-4o           questions 218 | acc 61.3% (n=204) | inconsistent 95/200 = 47.5% | wrong among inconsistent 48.4% (n=95) vs consistent 29.5% (n=105) | AUROC ECS 0.600 logprob 0.607
+scale, all             claude-sonnet-4  questions 218 | acc 76.7% (n=210) | inconsistent 44/200 = 22.0% | wrong among inconsistent 29.5% (n=44) vs consistent 19.9% (n=156) | AUROC ECS 0.548 logprob nan
+offset, all            gpt-4o           questions 203 | acc 59.6% (n=193) | inconsistent 101/192 = 52.6% | wrong among inconsistent 54.5% (n=101) vs consistent 24.2% (n=91) | AUROC ECS 0.657 logprob 0.591
+offset, all            claude-sonnet-4  questions 203 | acc 78.5% (n=195) | inconsistent 37/191 = 19.4% | wrong among inconsistent 35.1% (n=37) vs consistent 17.5% (n=154) | AUROC ECS 0.583 logprob nan
+scale vs offset, all   gpt-4o           McNemar on 184 shared charts: scale-only 35, offset-only 43, exact p=0.43
+scale vs offset, all   claude-sonnet-4  McNemar on 184 shared charts: scale-only 16, offset-only 12, exact p=0.57
+
+== excluded questions in the scale pilot: {'COUNT': [18, 38, 306, 308, 387, 438, 521, 544, 634, 678, 1152, 1206], 'RATIO': [49, 107, 135, 345, 815, 1085, 1237], 'YEAR': [359, 668, 712, 752, 876, 1194, 1742, 1914, 2075, 2146, 2148, 2362, 2384], 'THRESH': [199], 'UNCLEAR': [852]}
+
+== step 2: valid questions only
+scale, valid           gpt-4o           questions 184 | acc 61.1% (n=175) | inconsistent 69/173 = 39.9% | wrong among inconsistent 55.1% (n=69) vs consistent 28.8% (n=104) | AUROC ECS 0.632 logprob 0.604
+scale, valid           claude-sonnet-4  questions 184 | acc 78.5% (n=181) | inconsistent 21/176 = 11.9% | wrong among inconsistent 28.6% (n=21) vs consistent 19.4% (n=155) | AUROC ECS 0.530 logprob nan
+offset, valid          gpt-4o           questions 159 | acc 62.3% (n=154) | inconsistent 76/154 = 49.4% | wrong among inconsistent 50.0% (n=76) vs consistent 25.6% (n=78) | AUROC ECS 0.630 logprob 0.537
+offset, valid          claude-sonnet-4  questions 159 | acc 81.4% (n=156) | inconsistent 15/156 = 9.6% | wrong among inconsistent 26.7% (n=15) vs consistent 17.7% (n=141) | AUROC ECS 0.526 logprob nan
+scale vs offset, valid gpt-4o           McNemar on 149 shared charts: scale-only 25, offset-only 39, exact p=0.10
+scale vs offset, valid claude-sonnet-4  McNemar on 153 shared charts: scale-only 10, offset-only 7, exact p=0.63
+step 3 Fisher (wrong | inconsistent vs consistent), scale valid, gpt-4o: 38/69 vs 30/104, p=0.0008
+step 3 Fisher (wrong | inconsistent vs consistent), scale valid, claude-sonnet-4: 6/21 vs 30/155, p=0.3860
+step 4 offset pilot composition: 203 questions; excluded BAD [18, 38, 49, 107, 135, 199, 306, 308, 345, 438, 521, 544, 634, 668, 678, 712, 752, 852, 856, 876, 1085, 1152, 1194, 1206, 1237, 1742, 1914, 2075, 2146, 2148, 2362, 2384] SUM [443, 534, 605, 939, 1033, 1077, 1153] DIFF (missed by keyword filter) [103, 111, 179, 735, 823] -> valid 159

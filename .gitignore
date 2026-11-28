@@ -1,27 +1,18 @@
-# Secrets
-open_router_key
-*.key
-.env
-
-# Python
 __pycache__/
 *.pyc
-*.pyo
-
-# LaTeX build junk
-*.aux
-*.bbl
-*.blg
-*.log
-*.out
-*.toc
-*.synctex.gz
-*.fdb_latexmk
-*.fls
-
-# OS / editor
-.DS_Store
-Thumbs.db
-
-# Claude session state
-.claude/scheduled_tasks.lock
+.env
+.built_by_*
+# written by the figure scripts (the paper's copies are in paper/figures/)
+/figures/
+# rendered chart images (regenerate with the generator); the 12 Figure 1/3 renderings are tracked
+rendeq_*/images/*
+!rendeq_equiv_v1_seed1/images/log_axis_value_read_728291704__*.png
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+analyses/_check_*
+*.err

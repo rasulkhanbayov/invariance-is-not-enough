@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>X7(b) Error-Type Labeling</title>
+<style>
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: local("IBM Plex Mono"), local("Menlo"), local("Consolas");
+  }
+
+  :root {
+    --ink: #14181f;
+    --ink-soft: #4a5568;
+    --paper: #f7f8fa;
+    --panel: #ffffff;
+    --line: #dde2ea;
+    --accent: #3557a8;
+    --accent-soft: #eef2fb;
+    --affine: #2f855a;
+    --affine-soft: #e6f4ec;
+    --permutation: #b7791f;
+    --permutation-soft: #fbf1de;
+    --other: #718096;
+    --other-soft: #edf0f3;
+    --skip: #b0392e;
+    --skip-soft: #f8e9e7;
+    --focus-ring: #3557a8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e8ecf3;
+      --ink-soft: #9aa5b8;
+      --paper: #12151b;
+      --panel: #1a1e27;
+      --line: #2b3140;
+      --accent: #7fa0e0;
+      --accent-soft: #1e2740;
+      --affine: #6fbf95;
+      --affine-soft: #16261c;
+      --permutation: #e0b45f;
+      --permutation-soft: #2c2413;
+      --other: #a3adbd;
+      --other-soft: #202430;
+      --skip: #e0847b;
+      --skip-soft: #2c1c1a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e8ecf3; --ink-soft: #9aa5b8; --paper: #12151b; --panel: #1a1e27;
+    --line: #2b3140; --accent: #7fa0e0; --accent-soft: #1e2740;
+    --affine: #6fbf95; --affine-soft: #16261c;
+    --permutation: #e0b45f; --permutation-soft: #2c2413;
+    --other: #a3adbd; --other-soft: #202430;
+    --skip: #e0847b; --skip-soft: #2c1c1a;
+  }
+  :root[data-theme="light"] {
+    --ink: #14181f; --ink-soft: #4a5568; --paper: #f7f8fa; --panel: #ffffff;
+    --line: #dde2ea; --accent: #3557a8; --accent-soft: #eef2fb;
+    --affine: #2f855a; --affine-soft: #e6f4ec;
+    --permutation: #b7791f; --permutation-soft: #fbf1de;
+    --other: #718096; --other-soft: #edf0f3;
+    --skip: #b0392e; --skip-soft: #f8e9e7;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  body { min-height: 100vh; }
+
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600;
+  }
+  .brand b { color: var(--ink); }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; max-width: 420px; margin: 0 24px; }
+  .progress-track {
+    flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.2s ease; }
+  .progress-text { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+  .header-actions { display: flex; gap: 8px; }
+  button.small {
+    font: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink-soft);
+    cursor: pointer;
+  }
+  button.small:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 120px; }
+
+  .case-meta {
+    display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .case-id { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; color: var(--ink-soft); }
+  .badge {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 5px; background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.family { background: var(--other-soft); color: var(--ink-soft); }
+
+  .qa-panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 22px;
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;
+  }
+  .question { font-size: 17px; line-height: 1.5; text-wrap: balance; }
+  .question .label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-soft); margin-bottom: 4px; font-weight: 600; }
+  .answers { display: flex; gap: 18px; }
+  .answer-box { text-align: center; min-width: 92px; }
+  .answer-box .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-soft); margin-bottom: 6px; font-weight: 600; }
+  .answer-box .value {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 20px; font-weight: 600;
+    font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px;
+  }
+  .answer-box.correct .value { background: var(--affine-soft); color: var(--affine); }
+  .answer-box.wrong .value { background: var(--skip-soft); color: var(--skip); }
+
+  .strip-section { margin-bottom: 26px; }
+  .strip-title {
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft);
+    font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .strip-title .rule { flex: 1; height: 1px; background: var(--line); }
+
+  .strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+  .card {
+    flex: 0 0 auto; width: 260px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden;
+  }
+  .card img { width: 100%; display: block; background: #fff; }
+  .card-body { padding: 10px 12px; }
+  .card-op { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;
+    color: var(--ink-soft); margin-bottom: 4px; }
+  .card-op .phi-type { font-weight: 400; text-transform: none; letter-spacing: normal; opacity: 0.75; }
+  .card-answer {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-answer.changed { color: var(--accent); }
+  .card-answer.same { color: var(--ink-soft); }
+  .card-delta { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  .label-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.06);
+    padding: 16px 24px; display: flex; justify-content: center;
+  }
+  .dock-inner { max-width: 1180px; width: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .label-btn {
+    font: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0.01em;
+    padding: 12px 20px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--panel); color: var(--ink); cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .label-btn:hover { transform: translateY(-1px); }
+  .label-btn kbd {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px;
+  }
+  .label-btn.affine { border-color: var(--affine); }
+  .label-btn.affine:hover, .label-btn.affine.active { background: var(--affine-soft); }
+  .label-btn.permutation { border-color: var(--permutation); }
+  .label-btn.permutation:hover, .label-btn.permutation.active { background: var(--permutation-soft); }
+  .label-btn.other { border-color: var(--other); }
+  .label-btn.other:hover, .label-btn.other.active { background: var(--other-soft); }
+  .label-btn.skip { border-color: var(--skip); color: var(--skip); margin-left: auto; }
+  .label-btn.skip:hover { background: var(--skip-soft); }
+
+  .notes-field {
+    flex-basis: 100%; margin-top: 10px;
+  }
+  .notes-field textarea {
+    width: 100%; font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical;
+    min-height: 34px;
+  }
+  .notes-field textarea:focus, button:focus-visible, .label-btn:focus-visible {
+    outline: 2px solid var(--focus-ring); outline-offset: 2px;
+  }
+
+  .done-screen { text-align: center; padding: 80px 24px; }
+  .done-screen h1 { font-size: 26px; margin-bottom: 10px; }
+  .done-screen p { color: var(--ink-soft); margin-bottom: 24px; }
+
+  .kbd-hint { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: -4px; }
+  .kbd-hint kbd { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  @media (max-width: 720px) {
+    .qa-panel { grid-template-columns: 1fr; }
+    .progress-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">X7(b) &nbsp;<b>Error-Type Labeling</b></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+  <div class="header-actions">
+    <button class="small" id="prevBtn">&larr; Back</button>
+    <button class="small" id="exportBtn">Export JSON</button>
+  </div>
+</header>
+
+<main id="mainContent"></main>
+
+<div class="label-dock" id="labelDock">
+  <div class="dock-inner">
+    <button class="label-btn affine" id="btnAffine" data-label="affine">
+      Affine <kbd>1</kbd>
+    </button>
+    <button class="label-btn permutation" id="btnPermutation" data-label="permutation">
+      Permutation <kbd>2</kbd>
+    </button>
+    <button class="label-btn other" id="btnOther" data-label="other">
+      Other <kbd>3</kbd>
+    </button>
+    <button class="label-btn skip" id="btnSkip" data-label="skip">
+      Skip / unclear <kbd>0</kbd>
+    </button>
+    <div class="notes-field">
+      <textarea id="notesInput" placeholder="Optional note on this case (why you chose this label, what the edit-response pattern shows, etc.)"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  cases: [],
+  index: 0,
+  labels: {}, // case_id -> {label, notes}
+};
+
+async function loadCases() {
+  const res = await fetch('x7b_sample.json');
+  state.cases = await res.json();
+  const saved = localStorage.getItem('x7b_labels');
+  if (saved) {
+    try { state.labels = JSON.parse(saved); } catch (e) {}
+  }
+  render();
+}
+
+function persist() {
+  localStorage.setItem('x7b_labels', JSON.stringify(state.labels));
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined) return '—';
+  const n = Number(v);
+  if (!isNaN(n) && String(v).trim() !== '') return n.toLocaleString(undefined, {maximumFractionDigits: 4});
+  return String(v);
+}
+
+function answersEqualish(a, b) {
+  if (a === null || a === undefined || b === null || b === undefined) return false;
+  const na = Number(a), nb = Number(b);
+  if (!isNaN(na) && !isNaN(nb)) return Math.abs(na - nb) < 1e-6;
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
+
+function render() {
+  const c = state.cases[state.index];
+  const main = document.getElementById('mainContent');
+
+  if (!c) {
+    main.innerHTML = `<div class="done-screen">
+      <h1>All ${state.cases.length} cases reviewed</h1>
+      <p>Click "Export JSON" above to save your labels.</p>
+    </div>`;
+    updateProgress();
+    return;
+  }
+
+  const editCards = c.edits.map(e => {
+    const changed = !answersEqualish(e.edit_parsed, c.base_parsed);
+    return `
+      <div class="card">
+        <img src="images/${e.edit_image}" alt="${e.operator} edit" loading="lazy" />
+        <div class="card-body">
+          <div class="card-op">${e.operator} <span class="phi-type">(${e.phi_type})</span></div>
+          <div class="card-answer ${changed ? 'changed' : 'same'}">${fmtNum(e.edit_parsed)}</div>
+          <div class="card-delta">${changed ? 'differs from base' : 'same as base'}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const isCorrectBase = answersEqualish(c.base_parsed, c.correct_answer);
+
+  main.innerHTML = `
+    <div class="case-meta">
+      <span class="case-id">${c.case_id}</span>
+      <span class="badge">${c.model_display_name}</span>
+      <span class="badge family">${c.family} / ${c.qtype}</span>
+    </div>
+
+    <div class="qa-panel">
+      <div class="question">
+        <span class="label">Question</span>
+        ${c.question_text}
+      </div>
+      <div class="answers">
+        <div class="answer-box wrong">
+          <div class="label">Model said</div>
+          <div class="value">${fmtNum(c.base_parsed)}</div>
+        </div>
+        <div class="answer-box correct">
+          <div class="label">Correct</div>
+          <div class="value">${fmtNum(c.correct_answer)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip-section">
+      <div class="strip-title">Base rendering <div class="rule"></div></div>
+      <div class="strip">
+        <div class="card">
+          <img src="images/${c.base_image}" alt="base rendering" loading="lazy" />
+          <div class="card-body">
+            <div class="card-op">base</div>
+            <div class="card-answer changed">${fmtNum(c.base_parsed)}</div>
+            <div class="card-delta">REA (cosmetic agreement): ${Number(c.rea).toFixed(2)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip-section">
+      <div class="strip-title">Answer under each edit &mdash; the pattern here is usually the strongest clue <div class="rule"></div></div>
+      <div class="strip">${editCards}</div>
+    </div>
+  `;
+
+  // Restore existing label state for this case, if any
+  const existing = state.labels[c.case_id];
+  document.querySelectorAll('.label-btn').forEach(b => b.classList.remove('active'));
+  if (existing) {
+    const btn = document.querySelector(`.label-btn[data-label="${existing.label}"]`);
+    if (btn) btn.classList.add('active');
+    document.getElementById('notesInput').value = existing.notes || '';
+  } else {
+    document.getElementById('notesInput').value = '';
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = state.cases.length;
+  const done = Object.keys(state.labels).length;
+  document.getElementById('progressFill').style.width = total ? `${(done/total)*100}%` : '0%';
+  document.getElementById('progressText').textContent = `${done} / ${total} labeled  ·  viewing ${Math.min(state.index+1, total)}`;
+}
+
+function assignLabel(label) {
+  const c = state.cases[state.index];
+  if (!c) return;
+  const notes = document.getElementById('notesInput').value;
+  state.labels[c.case_id] = { label, notes, model: c.model, family: c.family, qtype: c.qtype };
+  persist();
+  if (state.index < state.cases.length - 1) {
+    state.index++;
+  } else {
+    state.index++; // triggers done screen
+  }
+  render();
+}
+
+document.getElementById('btnAffine').addEventListener('click', () => assignLabel('affine'));
+document.getElementById('btnPermutation').addEventListener('click', () => assignLabel('permutation'));
+document.getElementById('btnOther').addEventListener('click', () => assignLabel('other'));
+document.getElementById('btnSkip').addEventListener('click', () => assignLabel('skip'));
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (state.index > 0) { state.index--; render(); }
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const rows = state.cases.map(c => ({
+    case_id: c.case_id,
+    model: c.model,
+    instance_id: c.instance_id,
+    seed: c.seed,
+    family: c.family,
+    qtype: c.qtype,
+    label: state.labels[c.case_id] ? state.labels[c.case_id].label : null,
+    notes: state.labels[c.case_id] ? state.labels[c.case_id].notes : "",
+  }));
+  const blob = new Blob([JSON.stringify(rows, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'x7b_labels.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+  if (e.key === '1') assignLabel('affine');
+  else if (e.key === '2') assignLabel('permutation');
+  else if (e.key === '3') assignLabel('other');
+  else if (e.key === '0') assignLabel('skip');
+  else if (e.key === 'ArrowLeft') { if (state.index > 0) { state.index--; render(); } }
+});
+
+loadCases();
+</script>
+
+</body>
+</html>

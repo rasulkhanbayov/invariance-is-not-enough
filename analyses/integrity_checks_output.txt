@@ -1,0 +1,6 @@
+e1_qwen7b  all  wrong extremum= 30  base=runner-up  25 (83%)  swap fired: runner-up 1/25, other 0/5
+e1_qwen7b  IBEM wrong extremum= 24  base=runner-up  19 (79%)  swap fired: runner-up 1/19, other 0/5
+qwen3b     all  wrong extremum= 72  base=runner-up  42 (58%)  swap fired: runner-up 15/42, other 4/30
+qwen3b     IBEM wrong extremum= 33  base=runner-up  23 (70%)  swap fired: runner-up 4/23, other 0/10
+internvl2  all  wrong extremum= 99  base=runner-up  52 (53%)  swap fired: runner-up 16/52, other 32/47
+internvl2  IBEM wrong extremum= 34  base=runner-up  21 (62%)  swap fired: runner-up 4/21, other 7/13

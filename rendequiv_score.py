@@ -37,9 +37,18 @@ Usage:
         --out      /ephemeral/3-ACL/results/pilot_qwen7b_seed0_scored.jsonl \\
         --report   e1
 
-    # Multi-seed merge (E1 full run):
+    # Multi-seed merge (E1 full run). IMPORTANT: each data seed used at
+    # inference time has its OWN manifest.jsonl (genuinely different chart
+    # instances, not just a re-labeled re-run of seed 0's images -- see
+    # slurm_jobs/07_generate_data_seeds.sh). Pass ALL of the manifests that
+    # correspond to the seeds present in --preds, in any order; ground truth
+    # is looked up per-record by that record's own "seed" field, never by
+    # instance_id alone (instance_ids are NOT guaranteed unique across
+    # independent seed-builds -- see load_manifest_gt_multi()):
     python rendequiv_score.py \\
         --manifest /ephemeral/3-ACL/rendeq_equiv_v1/manifest.jsonl \\
+                   /ephemeral/3-ACL/rendeq_equiv_v1_seed1/manifest.jsonl \\
+                   /ephemeral/3-ACL/rendeq_equiv_v1_seed2/manifest.jsonl \\
         --preds    /ephemeral/3-ACL/results/e1_qwen7b_seed{0,1,2}.jsonl \\
         --out      /ephemeral/3-ACL/results/e1_qwen7b_scored.jsonl \\
         --report   all
@@ -50,6 +59,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
@@ -75,10 +85,68 @@ NUMERIC_TOL = 0.05        # relative tolerance for numeric answer matching
 # ======================================================================
 # Ground truth loader (manifest side)
 # ======================================================================
+#
+# IMPORTANT (data-seed bug fix, see slurm_jobs/07_generate_data_seeds.sh):
+# each data seed (rendeq_equiv_v1, rendeq_equiv_v1_seed1, ...) is a fully
+# independent --build run of rendeq_edits.py with its own random chart
+# instances. instance_id is generated in rendeq_generator.py::make_instance
+# as f"{family}_{qtype}_{int(rng.integers(0, 2**31 - 1))}" from a
+# per-build np.random.default_rng(seed) stream (see rendeq_edits.py ~line
+# 663) -- there is NO seed-namespacing baked into the string itself, so
+# instance_ids are NOT guaranteed globally unique across independent
+# seed-builds (a collision is low-probability but structurally possible,
+# e.g. two different seeds happening to draw the same 31-bit integer for
+# the same family/qtype). Therefore ground truth MUST be keyed by
+# (seed, instance_id), never by instance_id alone, and predictions must be
+# matched against the ground truth for their OWN "seed" field -- never
+# pooled across manifests by instance_id, which could silently score a
+# seed-1 prediction against seed-0's (different) ground truth if the IDs
+# ever collided.
+
+
+def _infer_manifest_seed(manifest_path: str) -> int:
+    """Determine which data seed a manifest.jsonl belongs to.
+
+    Authoritative source: build_meta.json (written by rendeq_edits.py
+    --build) sitting next to manifest.jsonl, which records the exact
+    --seed the build used. Falls back to parsing a trailing "_seed<N>" in
+    the containing directory name (seed 0 has no suffix, e.g.
+    rendeq_equiv_v1/) only if build_meta.json is missing or unreadable.
+    Raises if neither source yields a seed -- silently guessing here is
+    exactly the kind of mistake this fix exists to prevent.
+    """
+    manifest_dir = os.path.dirname(os.path.abspath(manifest_path))
+    meta_path = os.path.join(manifest_dir, "build_meta.json")
+    if os.path.isfile(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as fh:
+                meta = json.load(fh)
+            if "seed" in meta:
+                return int(meta["seed"])
+        except (json.JSONDecodeError, OSError, ValueError, TypeError):
+            pass
+
+    base = os.path.basename(manifest_dir.rstrip("/"))
+    m = re.search(r"_seed(\d+)$", base)
+    if m:
+        return int(m.group(1))
+    if base == "rendeq_equiv_v1" or base.endswith("rendeq_equiv_v1"):
+        return 0
+
+    raise ValueError(
+        f"Cannot determine data seed for manifest {manifest_path!r}: "
+        f"no usable build_meta.json in {manifest_dir!r} and directory name "
+        f"{base!r} has no _seed<N> suffix. Refusing to guess."
+    )
+
 
 def load_manifest_gt(manifest_path: str) -> Dict[str, Dict[str, Any]]:
-    """Load the ground truth from the manifest: {instance_id -> {answer, phi_answers}}.
-    This is the ONLY place phi_answer and answer are read.
+    """Load the ground truth from a SINGLE manifest: {instance_id -> gt}.
+
+    Kept for backward compatibility (single-seed callers, e.g. the
+    _test_load_manifest_gt.py smoke check) and as the building block used
+    by load_manifest_gt_multi(). This is the ONLY function that reads
+    phi_answer/answer out of a manifest.jsonl.
     """
     gt: Dict[str, Dict[str, Any]] = {}
     with open(manifest_path, encoding="utf-8") as fh:
@@ -103,18 +171,60 @@ def load_manifest_gt(manifest_path: str) -> Dict[str, Dict[str, Any]]:
     return gt
 
 
+def load_manifest_gt_multi(
+    manifest_paths: List[str],
+) -> Dict[Tuple[int, str], Dict[str, Any]]:
+    """Load and merge ground truth across one-or-more per-seed manifests.
+
+    Returns {(seed, instance_id) -> gt}. The seed for each manifest is
+    determined by _infer_manifest_seed() (from build_meta.json, not by
+    trusting caller ordering), so this is safe to call with manifests in
+    any order and is the single correct implementation of "load ground
+    truth across multiple seed-specific manifests" -- both
+    rendequiv_score.py and build_per_seed_csv.py use this (the latter by
+    importing it), so there is no second, divergent copy of this logic.
+
+    Raises ValueError if the same seed is seen twice (e.g. the same
+    manifest passed in twice by mistake) or if two manifests claim the
+    same seed number, since that would silently make one seed's ground
+    truth invisible.
+    """
+    merged: Dict[Tuple[int, str], Dict[str, Any]] = {}
+    seen_seeds: Dict[int, str] = {}
+    for path in manifest_paths:
+        seed = _infer_manifest_seed(path)
+        if seed in seen_seeds:
+            raise ValueError(
+                f"Both {seen_seeds[seed]!r} and {path!r} resolve to data "
+                f"seed {seed} -- refusing to merge, this would silently "
+                f"discard one manifest's ground truth. Check --manifest args."
+            )
+        seen_seeds[seed] = path
+        single_gt = load_manifest_gt(path)
+        for iid, gt_info in single_gt.items():
+            merged[(seed, iid)] = gt_info
+    return merged
+
+
 # ======================================================================
 # Prediction loader
 # ======================================================================
 
-def load_preds(pred_paths: List[str]) -> Dict[str, List[Dict[str, Any]]]:
-    """Load prediction records, grouped by instance_id."""
-    preds: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+def load_preds(pred_paths: List[str]) -> Dict[Tuple[int, str], List[Dict[str, Any]]]:
+    """Load prediction records, grouped by (seed, instance_id).
+
+    Keyed by the record's OWN "seed" field (written by rendequiv_infer.py
+    --seed), not by instance_id alone -- this is what lets score_instance()
+    be matched against the correct seed's manifest even if instance_ids
+    were ever to collide across independent seed-builds (see the note
+    above load_manifest_gt_multi()).
+    """
+    preds: Dict[Tuple[int, str], List[Dict[str, Any]]] = defaultdict(list)
     for path in pred_paths:
         with open(path, encoding="utf-8") as fh:
             for line in fh:
                 rec = json.loads(line)
-                preds[rec["instance_id"]].append(rec)
+                preds[(int(rec["seed"]), rec["instance_id"])].append(rec)
     return preds
 
 
@@ -438,8 +548,8 @@ def e4_report(scored: List[Dict[str, Any]], n_bins: int = 10) -> Dict[str, Any]:
     combined_s = np.minimum(rea_s, ecs_s)
 
     try:
-        ece_rea = ece(rea_s, correct, n_bins=n_bins)
-        ece_comb = ece(combined_s, correct, n_bins=n_bins)
+        ece_rea, _ = ece(rea_s, correct, n_bins=n_bins)
+        ece_comb, _ = ece(combined_s, correct, n_bins=n_bins)
     except Exception as ex:
         ece_rea = ece_comb = float("nan")
 
@@ -456,8 +566,8 @@ def e4_report(scored: List[Dict[str, Any]], n_bins: int = 10) -> Dict[str, Any]:
         hc_combined = np.minimum(np.array([s["rea"] for s in hi_conf]),
                                   np.array([s["ecs"] for s in hi_conf]))
         try:
-            ece_rea_hc = ece(hc_rea, hc_correct, n_bins=max(3, n_bins // 2))
-            ece_comb_hc = ece(hc_combined, hc_correct, n_bins=max(3, n_bins // 2))
+            ece_rea_hc, _ = ece(hc_rea, hc_correct, n_bins=max(3, n_bins // 2))
+            ece_comb_hc, _ = ece(hc_combined, hc_correct, n_bins=max(3, n_bins // 2))
         except Exception:
             ece_rea_hc = ece_comb_hc = float("nan")
         print(f"\nHigh-confidence region (REA >= 0.75, N={len(hi_conf)}):")
@@ -512,31 +622,34 @@ def e5_report(scored: List[Dict[str, Any]]) -> Dict[str, Any]:
 # ======================================================================
 
 def run_scoring(
-    manifest_path: str,
+    manifest_paths: List[str],
     pred_paths: List[str],
     out_path: str,
     reports: List[str] = ("e1", "e2", "e3", "e4", "e5"),
     bootstrap_n: int = 2000,
     seed: int = 0,
 ):
-    print(f"[score] Loading ground truth from {manifest_path} ...")
-    gt = load_manifest_gt(manifest_path)
-    print(f"[score] {len(gt)} instances with ground truth")
+    print(f"[score] Loading ground truth from {manifest_paths} ...")
+    gt = load_manifest_gt_multi(manifest_paths)
+    n_seeds_gt = len(set(k[0] for k in gt))
+    print(f"[score] {len(gt)} instances with ground truth across {n_seeds_gt} data seed(s)")
 
     print(f"[score] Loading predictions from {pred_paths} ...")
     preds = load_preds(pred_paths)
-    print(f"[score] {len(preds)} instances with predictions")
+    n_seeds_preds = len(set(k[0] for k in preds))
+    print(f"[score] {len(preds)} instances with predictions across {n_seeds_preds} data seed(s)")
 
     print(f"[score] Scoring ...")
     scored = []
     n_skipped = 0
-    for iid, gt_info in gt.items():
-        recs = preds.get(iid, [])
+    for (data_seed, iid), gt_info in gt.items():
+        recs = preds.get((data_seed, iid), [])
         if not recs:
             n_skipped += 1
             continue
         s = score_instance(iid, gt_info, recs)
         if s is not None:
+            s["data_seed"] = data_seed
             scored.append(s)
         else:
             n_skipped += 1
@@ -596,7 +709,14 @@ def run_scoring(
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Offline ECS scorer (3-ACL)")
-    ap.add_argument("--manifest", required=True, help="REND-EQUIV manifest.jsonl")
+    ap.add_argument("--manifest", required=True, nargs="+",
+                    help="One or more REND-EQUIV manifest.jsonl paths -- one per "
+                         "data seed referenced in --preds (e.g. rendeq_equiv_v1/"
+                         "manifest.jsonl for seed 0, rendeq_equiv_v1_seed1/manifest.jsonl "
+                         "for seed 1, ...). Each is a genuinely independent chart "
+                         "dataset; ground truth is looked up per-prediction by that "
+                         "prediction's own seed, matched against the manifest whose "
+                         "build_meta.json records that same seed.")
     ap.add_argument("--preds", required=True, nargs="+",
                     help="One or more rendequiv_infer.py output JSONL files (multi-seed merge)")
     ap.add_argument("--out", required=True, help="Output scored JSONL path")
@@ -611,7 +731,7 @@ if __name__ == "__main__":
     reports = ["e1", "e2", "e3", "e4", "e5"] if "all" in args.report else args.report
 
     run_scoring(
-        manifest_path=args.manifest,
+        manifest_paths=args.manifest,
         pred_paths=args.preds,
         out_path=args.out,
         reports=reports,

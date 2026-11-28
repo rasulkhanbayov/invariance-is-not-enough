@@ -1,0 +1,9 @@
+{
+  "n_scored": 100,
+  "n_ibem": 10,
+  "n_non_ibem": 90,
+  "rea_flag_rate_on_ibem": 0.0,
+  "perturbation_uncertainty_flag_rate_on_ibem": 0.0,
+  "perturbation_uncertainty_mean_on_ibem": -0.08307394241894568,
+  "flag_threshold": -0.5
+}

@@ -1,0 +1,66 @@
+1. stated statistics (primary model)
+   zoom                   13/60 = 0.217  CP95 [0.121, 0.342]
+   swap                   2/31 = 0.065  CP95 [0.008, 0.214]
+   offset on difference   1/6 = 0.167  CP95 [0.004, 0.641]
+   delete-max             4/24 = 0.167  CP95 [0.047, 0.374]
+   offset                 10/21 = 0.476  CP95 [0.257, 0.702]
+   scale                  20/27 = 0.741  CP95 [0.537, 0.889]
+   no edit fires          28/60 = 0.467  CP95 [0.337, 0.600]
+   numeric vs zoom                               Fisher p=2.53e-05  x3=7.58e-05
+   numeric vs swap                               Fisher p=3.49e-07  x3=1.05e-06
+   scale vs offset                               Fisher p=0.0773  x3=0.232
+   restriction: numeric vs non-numeric, before   Fisher p=8.98e-08  x3=2.69e-07
+   restriction: after                            Fisher p=1.7e-08  x3=5.09e-08
+
+2. instance-level tests (IBEM, pie value_read excluded; offset on difference questions counted as identity, not numeric)
+ e1_qwen7b: IBEM n=60; edit-level numeric 30/48, zoom 13/60, swap 2/31
+   edit-level Fisher x3: num>zoom 7.6e-05  num>swap 1e-06
+   (a) numeric vs zoom, paired on 27 numeric instances: numeric higher on 13, zoom higher on 8; sign test p=0.38 x3=1
+   (b) numeric (27 inst, mean 0.630) vs swap (31 inst, mean 0.065): permutation p=1e-05 x3=3e-05
+   (c) scale vs offset on 21 instances: scale-only 10, offset-only 4; exact McNemar p=0.18 x3=0.54
+ qwen3b: IBEM n=114; edit-level numeric 52/77, zoom 23/114, swap 15/52
+   edit-level Fisher x3: num>zoom 2.2e-10  num>swap 8.6e-05
+   (a) numeric vs zoom, paired on 41 numeric instances: numeric higher on 19, zoom higher on 11; sign test p=0.2 x3=0.6
+   (b) numeric (41 inst, mean 0.671) vs swap (52 inst, mean 0.288): permutation p=2e-05 x3=6e-05
+   (c) scale vs offset on 36 instances: scale-only 16, offset-only 7; exact McNemar p=0.093 x3=0.28
+ internvl2: IBEM n=96; edit-level numeric 28/57, zoom 16/96, swap 32/61
+   edit-level Fisher x3: num>zoom 0.0001  num>swap 1
+   (a) numeric vs zoom, paired on 32 numeric instances: numeric higher on 12, zoom higher on 4; sign test p=0.077 x3=0.23
+   (b) numeric (32 inst, mean 0.469) vs swap (61 inst, mean 0.525): permutation p=0.65 x3=1
+   (c) scale vs offset on 25 instances: scale-only 6, offset-only 4; exact McNemar p=0.75 x3=1
+
+3. composition remark in S_5
+   swap (0 1) with cycle (0 1 2 3 4): jointly 1; composition s.c 4, c.s 4
+   swap (0 2) with cycle (0 1 2 3 4): jointly 1; composition s.c 6, c.s 6
+
+4. REA levels that are not k/7 (unparseable restylings shrink the denominator)
+   e1_qwen7b: 0 of 900 rows have REA not a multiple of 1/7; values []
+   qwen3b: 0 of 1497 rows have REA not a multiple of 1/7; values []
+   internvl2: 0 of 1498 rows have REA not a multiple of 1/7; values []
+
+5. zero targets in ECS comparisons (code then requires exact equality)
+   e1_qwen7b: numeric edit comparisons with base answer 0: 6 of 1173
+   qwen3b: numeric edit comparisons with base answer 0: 12 of 1971
+   internvl2: numeric edit comparisons with base answer 0: 36 of 1974
+
+6. zoom firing on numeric vs categorical IBEM errors (why the edit-level numeric-vs-zoom gap is confounded)
+   e1_qwen7b  zoom fires on numeric     IBEM errors: 12/27
+   e1_qwen7b  zoom fires on categorical IBEM errors: 1/33
+   qwen3b     zoom fires on numeric     IBEM errors: 20/41
+   qwen3b     zoom fires on categorical IBEM errors: 3/73
+   internvl2  zoom fires on numeric     IBEM errors: 10/32
+   internvl2  zoom fires on categorical IBEM errors: 6/64
+
+7. ChartQA pilot: scale vs offset inconsistency, paired on items answered in both runs (exact McNemar)
+   claude-sonnet-4: 184 paired items; inconsistent under scale 40, under offset 36; discordant 16/12; McNemar p=0.57
+   gpt-4o: 184 paired items; inconsistent under scale 89, under offset 97; discordant 35/43; McNemar p=0.43
+
+8. robustness of the paired numeric-vs-zoom comparison on numeric IBEM errors
+   e1_qwen7b: scale vs zoom: 20/27 vs 12/27, discordant 11/3, McNemar p=0.057 | offset vs zoom: 10/21 vs 11/21, discordant 4/5, McNemar p=1 | Wilcoxon on per-instance differences p=0.1
+   qwen3b: scale vs zoom: 32/41 vs 20/41, discordant 15/3, McNemar p=0.0075 | offset vs zoom: 20/36 vs 18/36, discordant 10/8, McNemar p=0.81 | Wilcoxon on per-instance differences p=0.028
+   internvl2: scale vs zoom: 16/32 vs 10/32, discordant 9/3, McNemar p=0.15 | offset vs zoom: 12/25 vs 7/25, discordant 7/2, McNemar p=0.18 | Wilcoxon on per-instance differences p=0.11
+
+9. Table 2 note g: matched-FPR thresholds of ECS and min(REA,ECS), primary model, 5% budget (flag score <= t)
+   ECS: largest threshold within 5% = 0.5
+   min(REA,ECS): largest threshold within 5% = 0.2857142857142857
+   REA: largest threshold within 5% = 0.4285714285714285

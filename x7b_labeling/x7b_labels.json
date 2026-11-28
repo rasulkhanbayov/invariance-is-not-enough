@@ -1,0 +1,2002 @@
+[
+  {
+    "case_id": "internvl2__log_axis_value_read_1827820406__seed3",
+    "model": "internvl2",
+    "instance_id": "log_axis_value_read_1827820406",
+    "seed": 3,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_value_read_1819882754__seed0",
+    "model": "qwen7b",
+    "instance_id": "bar_value_read_1819882754",
+    "seed": 0,
+    "family": "bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_976271710__seed2",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_976271710",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__bar_arithmetic_307466311__seed3",
+    "model": "internvl2",
+    "instance_id": "bar_arithmetic_307466311",
+    "seed": 3,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_value_read_1703918341__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_value_read_1703918341",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_extremum_97956773__seed3",
+    "model": "internvl2",
+    "instance_id": "pie_extremum_97956773",
+    "seed": 3,
+    "family": "pie",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_comparison_980019190__seed2",
+    "model": "qwen7b",
+    "instance_id": "line_comparison_980019190",
+    "seed": 2,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_1985601409__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_1985601409",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_523693819__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_523693819",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_1255225449__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_1255225449",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_711211010__seed1",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_711211010",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_extremum_585347567__seed3",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_extremum_585347567",
+    "seed": 3,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_1897464579__seed1",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_1897464579",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_2115259175__seed4",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_2115259175",
+    "seed": 4,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_value_read_1867141528__seed0",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_value_read_1867141528",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_237883043__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_237883043",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_911340224__seed1",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_911340224",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_arithmetic_116573637__seed3",
+    "model": "qwen3b",
+    "instance_id": "bar_arithmetic_116573637",
+    "seed": 3,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__line_value_read_709321107__seed0",
+    "model": "internvl2",
+    "instance_id": "line_value_read_709321107",
+    "seed": 0,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_value_read_2080666825__seed2",
+    "model": "qwen3b",
+    "instance_id": "log_axis_value_read_2080666825",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_717805582__seed2",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_717805582",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_value_read_762726573__seed2",
+    "model": "qwen3b",
+    "instance_id": "line_value_read_762726573",
+    "seed": 2,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_trend_sign_113346556__seed2",
+    "model": "qwen3b",
+    "instance_id": "log_axis_trend_sign_113346556",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "trend_sign",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_value_read_1092340809__seed1",
+    "model": "internvl2",
+    "instance_id": "log_axis_value_read_1092340809",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_891550676__seed0",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_891550676",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_value_read_1548177758__seed0",
+    "model": "qwen7b",
+    "instance_id": "line_value_read_1548177758",
+    "seed": 0,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_value_read_1454812384__seed0",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_value_read_1454812384",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_extremum_1082223554__seed3",
+    "model": "internvl2",
+    "instance_id": "pie_extremum_1082223554",
+    "seed": 3,
+    "family": "pie",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1483414371__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1483414371",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1607438075__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1607438075",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_comparison_1508645476__seed3",
+    "model": "qwen3b",
+    "instance_id": "line_comparison_1508645476",
+    "seed": 3,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_1089119839__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_1089119839",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_976250259__seed2",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_976250259",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_989247204__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_989247204",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_1742414896__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_1742414896",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_2007000113__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_2007000113",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_extremum_698520519__seed0",
+    "model": "qwen3b",
+    "instance_id": "log_axis_extremum_698520519",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_411775141__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_411775141",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_comparison_308884412__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_comparison_308884412",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_1758189480__seed4",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_1758189480",
+    "seed": 4,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_1641355246__seed0",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_1641355246",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_value_read_197301207__seed0",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_value_read_197301207",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_410610567__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_410610567",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_arithmetic_2094332188__seed4",
+    "model": "qwen3b",
+    "instance_id": "bar_arithmetic_2094332188",
+    "seed": 4,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_852300483__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_852300483",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1467124603__seed1",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1467124603",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_extremum_1181969657__seed2",
+    "model": "internvl2",
+    "instance_id": "pie_extremum_1181969657",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_891550676__seed0",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_891550676",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_896050191__seed0",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_896050191",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_1303645952__seed2",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_1303645952",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_1755047069__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_1755047069",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_comparison_669515889__seed0",
+    "model": "qwen3b",
+    "instance_id": "line_comparison_669515889",
+    "seed": 0,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_2094217596__seed1",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_2094217596",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_1115132845__seed3",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_1115132845",
+    "seed": 3,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_587518930__seed3",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_587518930",
+    "seed": 3,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_268491482__seed1",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_268491482",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_comparison_1747138560__seed0",
+    "model": "qwen7b",
+    "instance_id": "line_comparison_1747138560",
+    "seed": 0,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_66517027__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_66517027",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_423415438__seed0",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_423415438",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_476063794__seed1",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_476063794",
+    "seed": 1,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_1019555298__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_1019555298",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_1311822868__seed4",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_1311822868",
+    "seed": 4,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_arithmetic_1961022631__seed0",
+    "model": "internvl2",
+    "instance_id": "log_axis_arithmetic_1961022631",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_1641355246__seed0",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_1641355246",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_313074108__seed0",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_313074108",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_arithmetic_494499478__seed3",
+    "model": "internvl2",
+    "instance_id": "log_axis_arithmetic_494499478",
+    "seed": 3,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_value_read_728291704__seed1",
+    "model": "qwen3b",
+    "instance_id": "log_axis_value_read_728291704",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_value_read_60998540__seed4",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_value_read_60998540",
+    "seed": 4,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_1040482343__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_1040482343",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_1958386739__seed2",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_1958386739",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_1334229736__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_1334229736",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_193132486__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_193132486",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_2108785816__seed0",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_2108785816",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_410610567__seed0",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_410610567",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1663973343__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1663973343",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__line_value_read_114575496__seed1",
+    "model": "internvl2",
+    "instance_id": "line_value_read_114575496",
+    "seed": 1,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_comparison_586881055__seed2",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_comparison_586881055",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_extremum_924386671__seed1",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_extremum_924386671",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_value_read_1019650347__seed3",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_value_read_1019650347",
+    "seed": 3,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1519926721__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1519926721",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_485179537__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_485179537",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_184414296__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_184414296",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_502554204__seed0",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_502554204",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_extremum_824150214__seed2",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_extremum_824150214",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_extremum_702981679__seed2",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_extremum_702981679",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_313074108__seed0",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_313074108",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_value_read_1897962339__seed2",
+    "model": "qwen7b",
+    "instance_id": "bar_value_read_1897962339",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_arithmetic_103607450__seed0",
+    "model": "qwen7b",
+    "instance_id": "bar_arithmetic_103607450",
+    "seed": 0,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_1749652704__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_1749652704",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_value_read_664991374__seed2",
+    "model": "qwen7b",
+    "instance_id": "line_value_read_664991374",
+    "seed": 2,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_value_read_1434963683__seed4",
+    "model": "qwen3b",
+    "instance_id": "line_value_read_1434963683",
+    "seed": 4,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_arithmetic_555129075__seed2",
+    "model": "qwen7b",
+    "instance_id": "bar_arithmetic_555129075",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_787615984__seed4",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_787615984",
+    "seed": 4,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_2108785816__seed0",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_2108785816",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_value_read_2107056511__seed2",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_value_read_2107056511",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1761647444__seed3",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1761647444",
+    "seed": 3,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_comparison_1672940575__seed2",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_comparison_1672940575",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_arithmetic_2124419340__seed1",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_arithmetic_2124419340",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_value_read_912360167__seed0",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_value_read_912360167",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_arithmetic_1255225449__seed2",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_arithmetic_1255225449",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_arithmetic_866404799__seed4",
+    "model": "qwen3b",
+    "instance_id": "bar_arithmetic_866404799",
+    "seed": 4,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_1215382117__seed3",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_1215382117",
+    "seed": 3,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_115089121__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_115089121",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_218746356__seed4",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_218746356",
+    "seed": 4,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_976250259__seed2",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_976250259",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__bar_arithmetic_31163588__seed3",
+    "model": "internvl2",
+    "instance_id": "bar_arithmetic_31163588",
+    "seed": 3,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_arithmetic_1865054743__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_arithmetic_1865054743",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_397615643__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_397615643",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_comparison_872409979__seed3",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_comparison_872409979",
+    "seed": 3,
+    "family": "grouped_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_300466994__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_300466994",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_comparison_626776451__seed3",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_comparison_626776451",
+    "seed": 3,
+    "family": "grouped_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__bar_value_read_453647210__seed1",
+    "model": "internvl2",
+    "instance_id": "bar_value_read_453647210",
+    "seed": 1,
+    "family": "bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1501953861__seed4",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1501953861",
+    "seed": 4,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_1022152569__seed3",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_1022152569",
+    "seed": 3,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_extremum_976271710__seed2",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_extremum_976271710",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_2006001268__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_2006001268",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_366096305__seed1",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_366096305",
+    "seed": 1,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_2025540388__seed2",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_2025540388",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_2080791111__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_2080791111",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_arithmetic_611871710__seed4",
+    "model": "qwen3b",
+    "instance_id": "bar_arithmetic_611871710",
+    "seed": 4,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_value_read_1052016850__seed0",
+    "model": "qwen3b",
+    "instance_id": "line_value_read_1052016850",
+    "seed": 0,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_1920542844__seed3",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_1920542844",
+    "seed": 3,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_arithmetic_645509077__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_arithmetic_645509077",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_value_read_1322014066__seed0",
+    "model": "qwen7b",
+    "instance_id": "line_value_read_1322014066",
+    "seed": 0,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1059072802__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1059072802",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_1558069496__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_1558069496",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_extremum_1459436284__seed4",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_extremum_1459436284",
+    "seed": 4,
+    "family": "stacked_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_value_read_316788995__seed0",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_value_read_316788995",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_comparison_178109824__seed0",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_comparison_178109824",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_value_read_1260458366__seed3",
+    "model": "qwen3b",
+    "instance_id": "line_value_read_1260458366",
+    "seed": 3,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_1486007220__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_1486007220",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_1787853010__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_1787853010",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_423415438__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_423415438",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_arithmetic_1933355603__seed2",
+    "model": "qwen7b",
+    "instance_id": "bar_arithmetic_1933355603",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_285243822__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_285243822",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_784613178__seed0",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_784613178",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_extremum_733458186__seed0",
+    "model": "qwen7b",
+    "instance_id": "log_axis_extremum_733458186",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_296514046__seed1",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_296514046",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_value_read_2059049192__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_value_read_2059049192",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_extremum_485179537__seed1",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_extremum_485179537",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_418349103__seed1",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_418349103",
+    "seed": 1,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_value_read_312870790__seed0",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_value_read_312870790",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1334229736__seed2",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1334229736",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_value_read_1501990755__seed2",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_value_read_1501990755",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__line_value_read_1338861532__seed2",
+    "model": "internvl2",
+    "instance_id": "line_value_read_1338861532",
+    "seed": 2,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_452414528__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_452414528",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_arithmetic_848936407__seed4",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_arithmetic_848936407",
+    "seed": 4,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_1968406618__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_1968406618",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_value_read_807092538__seed1",
+    "model": "qwen3b",
+    "instance_id": "log_axis_value_read_807092538",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_607828702__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_607828702",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_value_read_27860557__seed1",
+    "model": "internvl2",
+    "instance_id": "log_axis_value_read_27860557",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_1774225009__seed0",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_1774225009",
+    "seed": 0,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1440599378__seed1",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1440599378",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__line_comparison_1354147933__seed2",
+    "model": "internvl2",
+    "instance_id": "line_comparison_1354147933",
+    "seed": 2,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_arithmetic_1933355603__seed2",
+    "model": "qwen3b",
+    "instance_id": "bar_arithmetic_1933355603",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__line_comparison_920009626__seed1",
+    "model": "qwen3b",
+    "instance_id": "line_comparison_920009626",
+    "seed": 1,
+    "family": "line",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_arithmetic_16973569__seed2",
+    "model": "qwen7b",
+    "instance_id": "bar_arithmetic_16973569",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_value_read_2059049192__seed1",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_value_read_2059049192",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_extremum_1717829600__seed0",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_extremum_1717829600",
+    "seed": 0,
+    "family": "stacked_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__bar_comparison_847318433__seed2",
+    "model": "qwen3b",
+    "instance_id": "bar_comparison_847318433",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_value_read_1932580504__seed2",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_value_read_1932580504",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_arithmetic_1558069496__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_arithmetic_1558069496",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__bar_value_read_1225094222__seed0",
+    "model": "internvl2",
+    "instance_id": "bar_value_read_1225094222",
+    "seed": 0,
+    "family": "bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_47332182__seed4",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_47332182",
+    "seed": 4,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_296514046__seed1",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_296514046",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_value_read_1973318920__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_value_read_1973318920",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_1592305969__seed1",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_1592305969",
+    "seed": 1,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_comparison_178109824__seed0",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_comparison_178109824",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "comparison",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_arithmetic_1035992263__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_arithmetic_1035992263",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_49796625__seed2",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_49796625",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_value_read_1687558173__seed0",
+    "model": "internvl2",
+    "instance_id": "log_axis_value_read_1687558173",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1961022631__seed0",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1961022631",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__line_value_read_1421609141__seed2",
+    "model": "qwen7b",
+    "instance_id": "line_value_read_1421609141",
+    "seed": 2,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__line_value_read_1260458366__seed3",
+    "model": "internvl2",
+    "instance_id": "line_value_read_1260458366",
+    "seed": 3,
+    "family": "line",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_arithmetic_1486007220__seed0",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_arithmetic_1486007220",
+    "seed": 0,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_976250259__seed2",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_976250259",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__stacked_bar_value_read_60908042__seed4",
+    "model": "qwen3b",
+    "instance_id": "stacked_bar_value_read_60908042",
+    "seed": 4,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_trend_sign_317855218__seed0",
+    "model": "qwen3b",
+    "instance_id": "log_axis_trend_sign_317855218",
+    "seed": 0,
+    "family": "log_axis",
+    "qtype": "trend_sign",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_value_read_36098894__seed2",
+    "model": "internvl2",
+    "instance_id": "pie_value_read_36098894",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_36742322__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_36742322",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_1911571852__seed2",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_1911571852",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_arithmetic_898473563__seed1",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_arithmetic_898473563",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_value_read_2025258279__seed4",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_value_read_2025258279",
+    "seed": 4,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__bar_arithmetic_1201294949__seed0",
+    "model": "internvl2",
+    "instance_id": "bar_arithmetic_1201294949",
+    "seed": 0,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_arithmetic_136941102__seed1",
+    "model": "qwen7b",
+    "instance_id": "bar_arithmetic_136941102",
+    "seed": 1,
+    "family": "bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_value_read_556651111__seed3",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_value_read_556651111",
+    "seed": 3,
+    "family": "stacked_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__grouped_bar_extremum_623127249__seed2",
+    "model": "qwen7b",
+    "instance_id": "grouped_bar_extremum_623127249",
+    "seed": 2,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__bar_value_read_899969340__seed2",
+    "model": "qwen7b",
+    "instance_id": "bar_value_read_899969340",
+    "seed": 2,
+    "family": "bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_value_read_172165772__seed1",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_value_read_172165772",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__log_axis_arithmetic_1148527090__seed4",
+    "model": "qwen3b",
+    "instance_id": "log_axis_arithmetic_1148527090",
+    "seed": 4,
+    "family": "log_axis",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__grouped_bar_extremum_115089121__seed1",
+    "model": "qwen3b",
+    "instance_id": "grouped_bar_extremum_115089121",
+    "seed": 1,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__stacked_bar_arithmetic_2131671754__seed2",
+    "model": "qwen7b",
+    "instance_id": "stacked_bar_arithmetic_2131671754",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__stacked_bar_arithmetic_1517926734__seed2",
+    "model": "internvl2",
+    "instance_id": "stacked_bar_arithmetic_1517926734",
+    "seed": 2,
+    "family": "stacked_bar",
+    "qtype": "arithmetic",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__pie_value_read_1845319108__seed1",
+    "model": "qwen7b",
+    "instance_id": "pie_value_read_1845319108",
+    "seed": 1,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_extremum_67665344__seed4",
+    "model": "internvl2",
+    "instance_id": "pie_extremum_67665344",
+    "seed": 4,
+    "family": "pie",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__log_axis_value_read_583336709__seed1",
+    "model": "internvl2",
+    "instance_id": "log_axis_value_read_583336709",
+    "seed": 1,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__pie_extremum_1593508310__seed2",
+    "model": "internvl2",
+    "instance_id": "pie_extremum_1593508310",
+    "seed": 2,
+    "family": "pie",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen3b__pie_value_read_1845319108__seed1",
+    "model": "qwen3b",
+    "instance_id": "pie_value_read_1845319108",
+    "seed": 1,
+    "family": "pie",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  },
+  {
+    "case_id": "internvl2__grouped_bar_extremum_326559474__seed4",
+    "model": "internvl2",
+    "instance_id": "grouped_bar_extremum_326559474",
+    "seed": 4,
+    "family": "grouped_bar",
+    "qtype": "extremum",
+    "label": "permutation",
+    "notes": ""
+  },
+  {
+    "case_id": "qwen7b__log_axis_value_read_873773059__seed2",
+    "model": "qwen7b",
+    "instance_id": "log_axis_value_read_873773059",
+    "seed": 2,
+    "family": "log_axis",
+    "qtype": "value_read",
+    "label": "affine",
+    "notes": ""
+  }
+]

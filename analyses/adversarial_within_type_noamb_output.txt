@@ -1,0 +1,18 @@
+e1_qwen7b: within-type AUROC REA 0.878  ECS 0.828  logprob 0.811  REA^ECS 0.931
+   REA^ECS - REA: +0.052 [+0.020, +0.115]
+   REA^ECS - logprob: +0.119 [+0.061, +0.219]
+   ECS - REA: -0.050 [-0.130, +0.042]
+   ECS - logprob: +0.017 [-0.052, +0.087]
+   per type (n, accuracy, AUROC REA/ECS/logprob/REA^ECS): arithmetic 121 0.28 0.79/0.84/0.77/0.85 | comparison 226 0.99 1.00/1.00/0.96/1.00 | extremum 181 0.96 0.83/0.52/0.71/0.88 | value_read 210 0.59 0.84/0.91/0.76/0.95
+qwen3b: within-type AUROC REA 0.849  ECS 0.878  logprob 0.833  REA^ECS 0.922
+   REA^ECS - REA: +0.073 [+0.033, +0.122]
+   REA^ECS - logprob: +0.089 [+0.051, +0.120]
+   ECS - REA: +0.029 [-0.033, +0.095]
+   ECS - logprob: +0.046 [+0.001, +0.081]
+   per type (n, accuracy, AUROC REA/ECS/logprob/REA^ECS): arithmetic 222 0.22 0.72/0.78/0.78/0.76 | comparison 355 0.97 0.84/0.94/0.92/0.98 | extremum 301 0.87 0.92/0.84/0.94/0.95 | trend_sign 76 0.97 1.00/0.99/0.58/0.99 | value_read 329 0.56 0.85/0.90/0.73/0.92
+internvl2: within-type AUROC REA 0.847  ECS 0.811  logprob 0.739  REA^ECS 0.889
+   REA^ECS - REA: +0.042 [+0.019, +0.067]
+   REA^ECS - logprob: +0.150 [+0.117, +0.184]
+   ECS - REA: -0.037 [-0.077, +0.008]
+   ECS - logprob: +0.072 [+0.035, +0.112]
+   per type (n, accuracy, AUROC REA/ECS/logprob/REA^ECS): arithmetic 222 0.15 0.80/0.77/0.73/0.84 | comparison 355 0.87 0.82/0.90/0.72/0.93 | extremum 301 0.78 0.92/0.73/0.79/0.91 | trend_sign 76 0.97 0.99/0.73/0.86/0.96 | value_read 329 0.41 0.81/0.83/0.69/0.85

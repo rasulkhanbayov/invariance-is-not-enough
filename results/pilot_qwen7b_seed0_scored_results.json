@@ -1,0 +1,11 @@
+{
+  "summary": {
+    "n_scored": 50,
+    "accuracy": 0.86,
+    "n_ibem": 0,
+    "ibem_rate": 0.0
+  },
+  "e1": {
+    "n_ibem": 0
+  }
+}

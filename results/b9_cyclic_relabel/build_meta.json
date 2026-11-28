@@ -1,0 +1,38 @@
+{
+  "n_written": 150,
+  "n_skipped": 33,
+  "n_verify_fails": 0,
+  "n_target": 150,
+  "m": 6,
+  "K": 8,
+  "seed": 0,
+  "qtypes": [
+    "comparison",
+    "extremum"
+  ],
+  "families": [
+    "bar",
+    "grouped_bar",
+    "stacked_bar",
+    "line",
+    "pie",
+    "log_axis"
+  ],
+  "per_family_qtype_count": {
+    "log_axis/extremum": 22,
+    "stacked_bar/extremum": 20,
+    "grouped_bar/comparison": 11,
+    "bar/extremum": 13,
+    "bar/comparison": 13,
+    "log_axis/comparison": 14,
+    "stacked_bar/comparison": 17,
+    "pie/extremum": 9,
+    "pie/comparison": 19,
+    "grouped_bar/extremum": 12
+  },
+  "edit_operators": [
+    "swap_labels",
+    "cyclic_relabel"
+  ],
+  "purpose": "B9: Corollary 5 / cor:design cyclic-relabel-vs-swap test, m>=5"
+}

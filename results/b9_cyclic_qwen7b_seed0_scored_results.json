@@ -1,0 +1,54 @@
+{
+  "n_scored": 150,
+  "n_ibem": 8,
+  "IBEM (systematic-error) subpopulation": {
+    "swap_labels": {
+      "flag_rate": 0.0,
+      "n": 8,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "cyclic_relabel": {
+      "flag_rate": 0.0,
+      "n": 8,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "IBEM (systematic-error) subpopulation [matched]": {
+    "n_matched": 8,
+    "swap_flags": 0,
+    "cyclic_flags": 0,
+    "cyclic_only_flags": 0,
+    "swap_only_flags": 0
+  },
+  "ALL scored instances (reduced form, no IBEM gate)": {
+    "swap_labels": {
+      "flag_rate": 0.05333333333333334,
+      "n": 150,
+      "ci": [
+        0.02,
+        0.09333333333333334
+      ]
+    },
+    "cyclic_relabel": {
+      "flag_rate": 0.44,
+      "n": 150,
+      "ci": [
+        0.36,
+        0.52
+      ]
+    }
+  },
+  "ALL scored instances (reduced form, no IBEM gate) [matched]": {
+    "n_matched": 150,
+    "swap_flags": 8,
+    "cyclic_flags": 66,
+    "cyclic_only_flags": 60,
+    "swap_only_flags": 2
+  }
+}

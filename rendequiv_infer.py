@@ -61,6 +61,8 @@ import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+HF_CACHE_DIR = os.path.expanduser("~/.cache/huggingface")
+
 # ---------------------------------------------------------------------------
 # Prompt templates (same as render-equivalence harness — consistent across papers)
 # ---------------------------------------------------------------------------
@@ -198,24 +200,38 @@ def load_image_pil(path: str):
 class _HFEngine:
     def __init__(self, model_id: str):
         import torch
-        from transformers import AutoProcessor, AutoModelForCausalLM, Qwen2_5_VLForConditionalGeneration
+        from transformers import (
+            AutoProcessor, AutoTokenizer, AutoModelForCausalLM,
+            Qwen2_5_VLForConditionalGeneration,
+        )
 
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model_id = model_id
         print(f"[engine] loading {model_id} via HF transformers on {self.device} ...")
 
         self.processor = AutoProcessor.from_pretrained(
-            model_id, trust_remote_code=True, cache_dir="/ephemeral/hf_cache",
+            model_id, trust_remote_code=True, cache_dir=HF_CACHE_DIR,
         )
 
         self.is_internvl = "InternVL" in model_id
+
+        if self.is_internvl:
+            # AutoProcessor resolves to a CLIPImageProcessor for InternVL2 checkpoints
+            # (image-only preprocessor -- no tokenizer methods). InternVL2's chat flow
+            # needs a real tokenizer (InternLM2Tokenizer, SentencePiece-based) for
+            # building the prompt, resolving <IMG_CONTEXT>/sep token ids, and decoding
+            # generated ids. Load it separately, alongside (not instead of) the
+            # image processor.
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                model_id, trust_remote_code=True, cache_dir=HF_CACHE_DIR,
+            )
         if "Qwen2.5-VL" in model_id or "Qwen2-VL" in model_id:
             self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
                 model_id,
                 torch_dtype=torch.bfloat16,
                 device_map="auto",
                 trust_remote_code=True,
-                cache_dir="/ephemeral/hf_cache",
+                cache_dir=HF_CACHE_DIR,
             )
         elif self.is_internvl:
             from transformers import AutoModel
@@ -233,7 +249,7 @@ class _HFEngine:
                     model_id,
                     torch_dtype=torch.bfloat16,
                     trust_remote_code=True,
-                    cache_dir="/ephemeral/hf_cache",
+                    cache_dir=HF_CACHE_DIR,
                 ).to(self.device)
             finally:
                 PreTrainedModel._move_missing_keys_from_meta_to_device = _orig_move
@@ -273,6 +289,27 @@ class _HFEngine:
                             past_key_values = None
                     if past_key_values is not None:
                         inputs_embeds = None
+                    # InternLM2's own prepare_inputs_for_generation (the thing _orig_prep
+                    # points to) only (re)builds position_ids from attention_mask, and
+                    # only slices a pre-supplied position_ids down to the current step's
+                    # input_ids length, when it receives position_ids=None. Modern
+                    # transformers (>=4.49) generate() loops proactively carry a running,
+                    # ever-growing position_ids tensor forward across steps via
+                    # model_kwargs and pass it back in as a kwarg on every call --
+                    # InternLM2's legacy code has no logic to slice a *pre-supplied*
+                    # position_ids (that slicing path is gated behind `position_ids is
+                    # None`), so from generation step 2 onward it silently forwards the
+                    # FULL, un-sliced position_ids (length = whole running sequence)
+                    # into apply_rotary_pos_emb. There `cos = cos[position_ids]` then
+                    # broadcasts against a query tensor of length 1 (the single new
+                    # token), silently expanding query_states from length 1 to the full
+                    # sequence length with no shape check catching it -- this is what
+                    # produces the "Attention weights should be of size (1, H, 1, S) but
+                    # is (1, H, S, ~2S)" error. Dropping position_ids here forces
+                    # InternLM2's own None-triggered fallback (arange(past_len, past_len
+                    # + seq_len)) to run instead, which correctly derives a length-1
+                    # position_ids on every step after the first.
+                    kwargs.pop("position_ids", None)
                     return _orig_prep(self_lm, input_ids, past_key_values=past_key_values,
                                       inputs_embeds=inputs_embeds, attention_mask=attention_mask,
                                       **kwargs)
@@ -283,7 +320,7 @@ class _HFEngine:
                 torch_dtype=torch.bfloat16,
                 device_map="auto",
                 trust_remote_code=True,
-                cache_dir="/ephemeral/hf_cache",
+                cache_dir=HF_CACHE_DIR,
             )
         self.model.eval()
         print(f"[engine] model loaded.")
@@ -315,8 +352,8 @@ class _HFEngine:
             )
             template = conv_mod.get_conv_template(self.model.template)
             template.system_message = self.model.system_message
-            eos_token_id = self.processor.convert_tokens_to_ids(template.sep.strip())
-            self.model.img_context_token_id = self.processor.convert_tokens_to_ids("<IMG_CONTEXT>")
+            eos_token_id = self.tokenizer.convert_tokens_to_ids(template.sep.strip())
+            self.model.img_context_token_id = self.tokenizer.convert_tokens_to_ids("<IMG_CONTEXT>")
 
             question = f"<image>\n{text}"
             template.append_message(template.roles[0], question)
@@ -325,7 +362,7 @@ class _HFEngine:
             image_tokens = "<img>" + "<IMG_CONTEXT>" * self.model.num_image_token + "</img>"
             query = query.replace("<image>", image_tokens, 1)
 
-            model_inputs = self.processor(query, return_tensors="pt")
+            model_inputs = self.tokenizer(query, return_tensors="pt")
             input_ids = model_inputs["input_ids"].to(device)
             attn_mask = model_inputs["attention_mask"].to(device)
 
@@ -340,8 +377,21 @@ class _HFEngine:
                 output_scores=True,
                 return_dict_in_generate=True,
             )
+            # NOTE: unlike a plain text-only LM.generate(input_ids=...) call, InternVLChatModel.generate()
+            # (see modeling_internvl_chat.py's InternVLChatModel.generate) always builds `inputs_embeds`
+            # internally from `input_ids` + the vision features and calls
+            # `self.language_model.generate(inputs_embeds=input_embeds, ...)` -- it never forwards our
+            # `input_ids` down to the underlying LM. Per transformers' generate() internals
+            # (_prepare_attention_mask_for_generation / _prepare_model_inputs), when only `inputs_embeds`
+            # is supplied to the LM's own generate() call, the placeholder `input_ids` it seeds internally
+            # has shape (batch, 0) -- i.e. length 0, not len(prompt). So `gen_out.sequences[0]` returned
+            # here already contains ONLY the newly generated tokens, not prompt+continuation. This matches
+            # the reference `InternVLChatModel.chat()` implementation, which decodes
+            # `generation_output` directly with zero slicing. Slicing off `input_len` tokens (the actual
+            # prompt length) here was discarding the *entire* generated response, producing an always-empty
+            # string with no error (bug #3).
             new_token_ids = gen_out.sequences[0]
-            response = self.processor.decode(new_token_ids, skip_special_tokens=True).strip()
+            response = self.tokenizer.decode(new_token_ids, skip_special_tokens=True).strip()
             sep = template.sep.strip()
             if sep in response:
                 response = response.split(sep)[0].strip()
@@ -404,16 +454,20 @@ class _HFEngine:
         return raw, lp
 
 
-def build_engine(model_id: str, gpu_memory_utilization: float = 0.90, backend: str = "auto"):
+def build_engine(model_id: str, gpu_memory_utilization: float = 0.90, backend: str = "auto",
+                  api_key_file: Optional[str] = None):
     if backend == "hf":
         return _HFEngine(model_id)
+    if backend == "openrouter":
+        from openrouter_engine import OpenRouterEngine
+        return OpenRouterEngine(model_id, api_key_file=api_key_file)
     if backend in ("vllm", "auto"):
         try:
             from vllm import LLM
             engine = LLM(model=model_id, trust_remote_code=True,
                          gpu_memory_utilization=gpu_memory_utilization,
                          max_model_len=4096, dtype="bfloat16",
-                         download_dir="/ephemeral/hf_cache")
+                         download_dir=HF_CACHE_DIR)
             engine._backend = "vllm"
             return engine
         except Exception as exc:
@@ -426,6 +480,9 @@ def build_engine(model_id: str, gpu_memory_utilization: float = 0.90, backend: s
 def _run_one(engine, prompt: str, img_path: str,
              temperature: float = 0.0, max_new_tokens: int = 64) -> Tuple[str, Optional[float]]:
     if isinstance(engine, _HFEngine):
+        return engine.generate_one(prompt, img_path, temperature, max_new_tokens)
+    from openrouter_engine import OpenRouterEngine
+    if isinstance(engine, OpenRouterEngine):
         return engine.generate_one(prompt, img_path, temperature, max_new_tokens)
     from vllm import SamplingParams
     sampling = SamplingParams(temperature=temperature, max_tokens=max_new_tokens, logprobs=1)
@@ -464,6 +521,7 @@ def run_inference(
     family: Optional[str] = None,
     run_invariance: bool = True,
     run_edits: bool = True,
+    api_key_file: Optional[str] = None,
 ):
     """Full ECS inference run.
 
@@ -479,7 +537,7 @@ def run_inference(
     print(f"[infer] run_invariance={run_invariance} run_edits={run_edits}")
     print(f"[infer] out={out_path}")
 
-    engine = build_engine(model_id, gpu_memory_utilization, backend)
+    engine = build_engine(model_id, gpu_memory_utilization, backend, api_key_file=api_key_file)
 
     n_written = 0
     n_base_parsed = 0
@@ -648,13 +706,16 @@ if __name__ == "__main__":
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--max-new-tokens", type=int, default=64)
     ap.add_argument("--gpu-mem", type=float, default=0.90)
-    ap.add_argument("--backend", choices=["auto", "hf", "vllm"], default="auto")
+    ap.add_argument("--backend", choices=["auto", "hf", "vllm", "openrouter"], default="auto")
     ap.add_argument("--family", default=None,
                     help="Only run this chart family (for pilot; default: all)")
     ap.add_argument("--no-invariance", action="store_true",
                     help="Skip invariance re-renderings (saves time if REA already computed)")
     ap.add_argument("--no-edits", action="store_true",
                     help="Skip edit inference (for invariance-only baseline run)")
+    ap.add_argument("--api-key-file", default=None,
+                    help="Path to a file containing the OpenRouter API key "
+                         "(only used with --backend openrouter)")
     args = ap.parse_args()
 
     run_inference(
@@ -671,4 +732,5 @@ if __name__ == "__main__":
         family=args.family,
         run_invariance=not args.no_invariance,
         run_edits=not args.no_edits,
+        api_key_file=args.api_key_file,
     )

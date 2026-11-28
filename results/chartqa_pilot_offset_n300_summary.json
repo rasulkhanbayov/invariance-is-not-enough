@@ -1,0 +1,41 @@
+{
+  "run_timestamp_utc": "2026-09-16T15:53:35.158752Z",
+  "extraction_model": "google/gemini-2.5-flash",
+  "evaluated_models": {
+    "gpt-4o": "openai/gpt-4o",
+    "claude-sonnet-4": "anthropic/claude-sonnet-4"
+  },
+  "edit_type": "offset",
+  "delta_fraction": 0.1,
+  "delta_rule": "delta = delta_fraction * mean(extracted_values), per-instance",
+  "n_sampled": 300,
+  "seed": 0,
+  "snapshot_note": "run 2026-09-16, OpenRouter routes to whatever GPT-4o/Claude Sonnet 4 snapshot is current at call time -- see run_timestamp_utc",
+  "n_sampled_total": 300,
+  "n_skipped_categorical": 70,
+  "n_skipped_difference_style": 15,
+  "n_in_scope_numeric": 215,
+  "n_extraction_ok": 203,
+  "n_extraction_failed": 12,
+  "extraction_success_rate": 0.9441860465116279,
+  "gpt-4o": {
+    "n": 203,
+    "accuracy": 0.5958549222797928,
+    "n_accuracy_scored": 193,
+    "ecs_inconsistent_rate": 0.5260416666666666,
+    "n_ecs_scored": 192
+  },
+  "claude-sonnet-4": {
+    "n": 203,
+    "accuracy": 0.7846153846153846,
+    "n_accuracy_scored": 195,
+    "ecs_inconsistent_rate": 0.193717277486911,
+    "n_ecs_scored": 191
+  },
+  "dropped_population": {
+    "n_dropped": 12,
+    "n_dropped_with_parseable_gt": 12,
+    "note": "Dropped instances never reached the evaluated models (extraction failed upstream), so no base/edit answers or accuracy exist for them; reported for the same reason as the x2 scale pilot's identical block."
+  },
+  "known_scope_caveat": "The offset edit's phi_g = base_answer + delta uses delta = 10% of the chart's own mean extracted value, fixed per-instance before any model is queried, because ChartQA charts span roughly 6 orders of magnitude in this sample (min -74, max 1.5e8) and REND-EQUIV's fixed delta=10 (calibrated to its own synthetic data's controlled range) would be uninformative on most real charts. As with the x2 scale pilot, some numeric ChartQA questions ask for a count or a derived quantity whose correct answer does not shift additively the way a value read-off does; the difference-style keyword filter above catches the one such case edit_offset() itself special-cases (a query asking for the difference between two values, for which an additive shift cancels by construction), but is not an exhaustive classifier for every possible derived-quantity question, matching the same caveat the x2 scale pilot already states for its own edit."
+}

@@ -1,0 +1,10 @@
+== cyclic relabel vs swap (Qwen2.5-VL-7B, m=6, N=150); flag = ECS<1 for that operator
+  CORRECT base n=136: swap flags 5, cyclic flags 61
+  WRONG base n=14: swap flags 3, cyclic flags 5
+== ChartQA pilots (base AND edit are matplotlib RE-PLOTS of the extracted table; correctness vs ChartQA gold)
+  chartqa_pilot_n300.jsonl gpt-4o           n=200 acc=0.615 AUROC(ECS)=0.600 AUROC(logprob)=0.607
+  chartqa_pilot_n300.jsonl claude-sonnet-4  n=200 acc=0.780 AUROC(ECS)=0.548 AUROC(logprob)=n/a (no logprobs)
+  chartqa_pilot_offset_n30 gpt-4o           n=192 acc=0.599 AUROC(ECS)=0.657 AUROC(logprob)=0.591
+  chartqa_pilot_offset_n30 claude-sonnet-4  n=191 acc=0.791 AUROC(ECS)=0.583 AUROC(logprob)=n/a (no logprobs)
+  joined two-edit ECS gpt-4o           n=184 AUROC=0.668 (base answer identical across the two runs: 0.799)
+  joined two-edit ECS claude-sonnet-4  n=184 AUROC=0.565 (base answer identical across the two runs: 0.864)

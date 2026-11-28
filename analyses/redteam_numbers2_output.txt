@@ -1,0 +1,20 @@
+per family (primary): N, accuracy %, IBEM n (%), flagged by any data edit on IBEM
+   bar          N=150 acc=77.3 IBEM=2 (1.3%) flagged 1/2
+   grouped_bar  N=101 acc=66.3 IBEM=1 (1.0%) flagged 1/1
+   line         N=145 acc=86.9 IBEM=0 (0.0%) flagged 0/0
+   log_axis     N=124 acc=57.3 IBEM=18 (14.5%) flagged 16/18
+   pie          N=109 acc=100.0 IBEM=0 (0.0%) flagged 0/0
+   stacked_bar  N=150 acc=71.3 IBEM=5 (3.3%) flagged 5/5
+e1_qwen7b: IBEM extremum errors naming the runner-up 2/2; swap fired on 1 IBEM label errors, model kept its label in 1
+qwen3b: IBEM extremum errors naming the runner-up 4/4; swap fired on 8 IBEM label errors, model kept its label in 8
+internvl2: IBEM extremum errors naming the runner-up 4/10; swap fired on 23 IBEM label errors, model kept its label in 17
+hand sample after exclusions: {'internvl2': 39, 'qwen7b': 54, 'qwen3b': 47} | zoom fires: {'numeric': '79/120', 'categorical': '9/20'}
+   m=3 swap (0 1): pointwise at a*=0    2 (wrong-answer errors   1 of 4) | centralizer 2
+   m=3 m-cycle   : pointwise at a*=0    3 (wrong-answer errors   2 of 4) | centralizer 3
+   m=4 swap (0 1): pointwise at a*=0    4 (wrong-answer errors   2 of 18) | centralizer 4
+   m=4 m-cycle   : pointwise at a*=0    8 (wrong-answer errors   6 of 18) | centralizer 4
+   m=5 swap (0 1): pointwise at a*=0   12 (wrong-answer errors   6 of 96) | centralizer 12
+   m=5 m-cycle   : pointwise at a*=0   30 (wrong-answer errors  24 of 96) | centralizer 5
+   m=6 swap (0 1): pointwise at a*=0   48 (wrong-answer errors  24 of 600) | centralizer 48
+   m=6 m-cycle   : pointwise at a*=0  144 (wrong-answer errors 120 of 600) | centralizer 6
+perturbation probe: 100 instances, IBEM 10, after exclusions 0; flagged (pu < -0.5) among kept 0

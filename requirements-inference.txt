@@ -1,0 +1,14 @@
+# Open-weight inference environment, as installed by slurm_jobs/00_setup_env.sh (python 3.10, CUDA 12.4, A100 GPUs).
+# Only torch and torchvision were pinned. transformers was installed as ">=4.49"; the exact version of the original
+# runs is not recorded here. InternVL2-8B was loaded at revision 6fb9ad69.
+--index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0
+--extra-index-url https://pypi.org/simple
+transformers>=4.49
+accelerate
+qwen-vl-utils
+pillow
+numpy
+einops
+timm

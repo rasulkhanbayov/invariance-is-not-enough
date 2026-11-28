@@ -1,0 +1,70 @@
+== seed 0
+instance ids identical to manifest: True (300 vs 300)
+  ('delete_max', 'extremum', 'ok') 62
+  ('offset', 'arithmetic/difference', 'ok') 14
+  ('offset', 'arithmetic/mean', 'ok') 14
+  ('offset', 'arithmetic/sum', 'ok') 20
+  ('offset', 'value_read', 'ok') 91
+  ('scale', 'arithmetic/difference', 'ok') 14
+  ('scale', 'arithmetic/mean', 'ok') 14
+  ('scale', 'arithmetic/sum', 'ok') 20
+  ('scale', 'value_read', 'ok') 91
+  ('swap_labels', 'comparison', 'ok') 82
+  ('swap_labels', 'extremum', 'ok') 62
+mismatches: 0
+== seed 1
+instance ids identical to manifest: True (300 vs 300)
+  ('delete_max', 'extremum', 'ok') 78
+  ('offset', 'arithmetic/difference', 'ok') 15
+  ('offset', 'arithmetic/mean', 'ok') 15
+  ('offset', 'arithmetic/sum', 'ok') 17
+  ('offset', 'value_read', 'ok') 79
+  ('scale', 'arithmetic/difference', 'ok') 15
+  ('scale', 'arithmetic/mean', 'ok') 15
+  ('scale', 'arithmetic/sum', 'ok') 17
+  ('scale', 'value_read', 'ok') 79
+  ('swap_labels', 'comparison', 'ok') 74
+  ('swap_labels', 'extremum', 'ok') 78
+mismatches: 0
+== seed 2
+instance ids identical to manifest: True (300 vs 300)
+  ('delete_max', 'extremum', 'ok') 64
+  ('offset', 'arithmetic/difference', 'ok') 13
+  ('offset', 'arithmetic/mean', 'ok') 15
+  ('offset', 'arithmetic/sum', 'ok') 17
+  ('offset', 'value_read', 'ok') 81
+  ('scale', 'arithmetic/difference', 'ok') 13
+  ('scale', 'arithmetic/mean', 'ok') 15
+  ('scale', 'arithmetic/sum', 'ok') 17
+  ('scale', 'value_read', 'ok') 81
+  ('swap_labels', 'comparison', 'ok') 82
+  ('swap_labels', 'extremum', 'ok') 64
+mismatches: 0
+== seed 3
+instance ids identical to manifest: True (300 vs 300)
+  ('delete_max', 'extremum', 'ok') 64
+  ('offset', 'arithmetic/difference', 'ok') 17
+  ('offset', 'arithmetic/mean', 'ok') 21
+  ('offset', 'arithmetic/sum', 'ok') 19
+  ('offset', 'value_read', 'ok') 75
+  ('scale', 'arithmetic/difference', 'ok') 17
+  ('scale', 'arithmetic/mean', 'ok') 21
+  ('scale', 'arithmetic/sum', 'ok') 19
+  ('scale', 'value_read', 'ok') 75
+  ('swap_labels', 'comparison', 'ok') 76
+  ('swap_labels', 'extremum', 'ok') 64
+mismatches: 0
+== seed 4
+instance ids identical to manifest: True (300 vs 300)
+  ('delete_max', 'extremum', 'ok') 69
+  ('offset', 'arithmetic/difference', 'ok') 18
+  ('offset', 'arithmetic/mean', 'ok') 25
+  ('offset', 'arithmetic/sum', 'ok') 16
+  ('offset', 'value_read', 'ok') 78
+  ('scale', 'arithmetic/difference', 'ok') 18
+  ('scale', 'arithmetic/mean', 'ok') 25
+  ('scale', 'arithmetic/sum', 'ok') 16
+  ('scale', 'value_read', 'ok') 78
+  ('swap_labels', 'comparison', 'ok') 73
+  ('swap_labels', 'extremum', 'ok') 69
+mismatches: 0

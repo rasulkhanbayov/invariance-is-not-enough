@@ -1,0 +1,51 @@
+
+== e1_qwen7b: rows 900; reconstruction at 5% matches CSV: ecs True, residuals True
+  tau= 5%  IBEM: zoom 12/26  swap 1/2  offset 8/19  offset-on-diff 1/5  scale 20/24
+          correct answers fired: zoom(numeric q) 35/157  offset 18/153  scale 20/157
+          paired on 19 numeric IBEM errors: offset-only 2 vs zoom-only 5 (McNemar p=0.45); scale-only 7 vs zoom-only 2 (p=0.18)
+          AUROC ECS 0.931  REA^ECS 0.965 | ECS<0.5: IBEM 14/26 FPR 0.030 | any residual: IBEM 24/26 FPR 0.138 | IB5 0.538@0.035 | IB15 0.923@0.138
+  tau= 2%  IBEM: zoom 15/26  swap 1/2  offset 10/19  offset-on-diff 1/5  scale 20/24
+          correct answers fired: zoom(numeric q) 66/157  offset 56/153  scale 58/157
+          paired on 19 numeric IBEM errors: offset-only 1 vs zoom-only 5 (McNemar p=0.22); scale-only 4 vs zoom-only 2 (p=0.69)
+          AUROC ECS 0.922  REA^ECS 0.948 | ECS<0.5: IBEM 16/26 FPR 0.099 | any residual: IBEM 24/26 FPR 0.225 | IB5 0.269@0.030 | IB15 0.615@0.104
+          REA^ECS AUROC change vs 5%: -0.017 [-0.026, -0.008]
+  tau=10%  IBEM: zoom 11/26  swap 1/2  offset 2/19  offset-on-diff 1/5  scale 18/24
+          correct answers fired: zoom(numeric q) 14/157  offset 7/153  scale 12/157
+          paired on 19 numeric IBEM errors: offset-only 1 vs zoom-only 9 (McNemar p=0.021); scale-only 6 vs zoom-only 2 (p=0.29)
+          AUROC ECS 0.861  REA^ECS 0.956 | ECS<0.5: IBEM 11/26 FPR 0.012 | any residual: IBEM 22/26 FPR 0.091 | IB5 0.423@0.017 | IB15 0.846@0.091
+          REA^ECS AUROC change vs 5%: -0.009 [-0.018, -0.002]
+
+== qwen3b: rows 1500; reconstruction at 5% matches CSV: ecs True, residuals True
+  tau= 5%  IBEM: zoom 18/45  swap 8/9  offset 15/31  offset-on-diff 0/5  scale 30/36
+          correct answers fired: zoom(numeric q) 60/233  offset 40/227  scale 48/233
+          paired on 31 numeric IBEM errors: offset-only 7 vs zoom-only 8 (McNemar p=1); scale-only 13 vs zoom-only 2 (p=0.0074)
+          AUROC ECS 0.921  REA^ECS 0.951 | ECS<0.5: IBEM 23/45 FPR 0.045 | any residual: IBEM 42/45 FPR 0.168 | IB5 0.511@0.045 | IB15 0.622@0.060
+  tau= 2%  IBEM: zoom 22/45  swap 8/9  offset 19/31  offset-on-diff 0/5  scale 33/36
+          correct answers fired: zoom(numeric q) 122/233  offset 91/227  scale 111/233
+          paired on 31 numeric IBEM errors: offset-only 7 vs zoom-only 8 (McNemar p=1); scale-only 10 vs zoom-only 0 (p=0.002)
+          AUROC ECS 0.896  REA^ECS 0.929 | ECS<0.5: IBEM 28/45 FPR 0.131 | any residual: IBEM 42/45 FPR 0.243 | IB5 0.267@0.045 | IB15 0.733@0.147
+          REA^ECS AUROC change vs 5%: -0.022 [-0.030, -0.014]
+  tau=10%  IBEM: zoom 15/45  swap 8/9  offset 10/31  offset-on-diff 0/5  scale 24/36
+          correct answers fired: zoom(numeric q) 29/233  offset 16/227  scale 27/233
+          paired on 31 numeric IBEM errors: offset-only 6 vs zoom-only 9 (McNemar p=0.61); scale-only 12 vs zoom-only 4 (p=0.077)
+          AUROC ECS 0.882  REA^ECS 0.948 | ECS<0.5: IBEM 16/45 FPR 0.022 | any residual: IBEM 39/45 FPR 0.115 | IB5 0.467@0.037 | IB15 0.867@0.115
+          REA^ECS AUROC change vs 5%: -0.003 [-0.009, +0.003]
+
+== internvl2: rows 1500; reconstruction at 5% matches CSV: ecs True, residuals True
+  tau= 5%  IBEM: zoom 11/56  swap 23/28  offset 9/22  offset-on-diff 2/6  scale 14/28
+          correct answers fired: zoom(numeric q) 53/168  offset 39/163  scale 48/168
+          paired on 22 numeric IBEM errors: offset-only 5 vs zoom-only 2 (McNemar p=0.45); scale-only 8 vs zoom-only 2 (p=0.11)
+          AUROC ECS 0.872  REA^ECS 0.922 | ECS<0.5: IBEM 13/56 FPR 0.078 | any residual: IBEM 41/56 FPR 0.252 | IB5 0.143@0.018 | IB15 0.464@0.130
+  tau= 2%  IBEM: zoom 12/56  swap 23/28  offset 12/22  offset-on-diff 2/6  scale 18/28
+          correct answers fired: zoom(numeric q) 82/168  offset 69/163  scale 73/168
+          paired on 22 numeric IBEM errors: offset-only 6 vs zoom-only 1 (McNemar p=0.12); scale-only 10 vs zoom-only 1 (p=0.012)
+          AUROC ECS 0.870  REA^ECS 0.916 | ECS<0.5: IBEM 17/56 FPR 0.127 | any residual: IBEM 43/56 FPR 0.297 | IB5 0.179@0.031 | IB15 0.304@0.127
+          REA^ECS AUROC change vs 5%: -0.006 [-0.013, +0.001]
+  tau=10%  IBEM: zoom 9/56  swap 23/28  offset 7/22  offset-on-diff 2/6  scale 11/28
+          correct answers fired: zoom(numeric q) 27/168  offset 16/163  scale 32/168
+          paired on 22 numeric IBEM errors: offset-only 3 vs zoom-only 0 (McNemar p=0.25); scale-only 6 vs zoom-only 1 (p=0.12)
+          AUROC ECS 0.843  REA^ECS 0.919 | ECS<0.5: IBEM 11/56 FPR 0.056 | any residual: IBEM 36/56 FPR 0.197 | IB5 0.143@0.011 | IB15 0.429@0.108
+          REA^ECS AUROC change vs 5%: -0.003 [-0.008, +0.001]
+
+== persistence fit share, primary model, wrong numeric answers with both numeric edits, no difference questions
+  2%: 31/147 (21%)  5%: 56/147 (38%)  10%: 96/147 (65%)

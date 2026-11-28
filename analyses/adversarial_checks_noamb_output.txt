@@ -1,0 +1,75 @@
+
+######## e1_qwen7b  N=779  (REA and correctness reconstructed exactly from raw answers)
+ B1 format: prefixed 208 (accuracy 0.990), bare 571 (accuracy 0.683); mean logprob prefixed -0.087, bare -0.230
+    AUROC logprob (as reported): 0.861 | within bare 0.832 | within prefixed 0.998
+    AUROC logprob ranked within format: 0.801 | within bare 0.832 | within prefixed 0.998
+    AUROC ECS: 0.931 | within bare 0.916 | within prefixed 0.998
+    ECS - format-ranked logprob: +0.130 [+0.094, +0.164]
+    rank(REA^ECS) 0.963 vs rank(REA^format-ranked logprob) 0.902: +0.061 [+0.040, +0.084]
+    IBEM at 5%: ECS 0.538@0.035  logprob 0.538@0.049  logprob_fmt 0.385@0.049
+    IBEM at 15%: ECS 0.923@0.138  logprob 0.615@0.149  logprob_fmt 0.538@0.149
+ B2 AUROC: REA 0.911 | REA^zoom (one more restyling) 0.920 | REA^ECS 0.965 | REA^ECS without zoom 0.960
+    REA^ECS-no-zoom - REA: +0.049 [+0.026, +0.072]
+    REA^ECS-no-zoom - REA^zoom: +0.039 [+0.020, +0.061]
+    zoom's extra contribution: +0.005 [-0.001, +0.012]
+ B3 equal compute (4 passes each): REA_3 AUROC 0.874 vs ECS 0.931; REA_3^ECS (7 passes) 0.951 vs REA_7 (8 passes) 0.911
+    ECS - REA_3 (same 4 passes): +0.057 [+0.019, +0.096]
+    REA_3^ECS - REA_7: +0.040 [+0.018, +0.065]
+ B4 all errors at 5%: REA 0.645@0.040  ECS 0.710@0.035  logprob 0.546@0.049  logprob_fmt 0.350@0.049  REA^ECS 0.825@0.047
+ B4 all errors at 15%: REA 0.749@0.089  ECS 0.923@0.138  logprob 0.699@0.149  logprob_fmt 0.585@0.149  REA^ECS 0.907@0.112
+ B8 AUROC within question type (size-weighted): REA 0.878  ECS 0.828  logprob 0.811  REA^ECS 0.931 | question-type accuracy alone (uses labels): 0.886
+ B5 combination rule AUROC: min 0.965  mean 0.969  product 0.969
+ B6 correctness at 02%: accuracy 0.710; AUROC REA 0.898 ECS 0.906 logprob 0.817 REA^ECS 0.951; gain over REA +0.053 [+0.035, +0.074]
+ B6 correctness at 10%: accuracy 0.825; AUROC REA 0.882 ECS 0.915 logprob 0.847 REA^ECS 0.944; gain over REA +0.062 [+0.036, +0.090]
+
+######## qwen3b  N=1283  (REA and correctness reconstructed exactly from raw answers)
+ B1 format: prefixed 52 (accuracy 0.962), bare 1231 (accuracy 0.701); mean logprob prefixed -0.203, bare -0.228
+    AUROC logprob (as reported): 0.907 | within bare 0.910 | within prefixed 0.730
+    AUROC logprob ranked within format: 0.904 | within bare 0.910 | within prefixed 0.730
+    AUROC ECS: 0.921 | within bare 0.920 | within prefixed 0.980
+    ECS - format-ranked logprob: +0.017 [-0.002, +0.038]
+    rank(REA^ECS) 0.950 vs rank(REA^format-ranked logprob) 0.938: +0.013 [+0.001, +0.025]
+    IBEM at 5%: ECS 0.511@0.045  logprob 0.444@0.049  logprob_fmt 0.444@0.049
+    IBEM at 15%: ECS 0.622@0.060  logprob 0.600@0.149  logprob_fmt 0.600@0.149
+ B2 AUROC: REA 0.909 | REA^zoom (one more restyling) 0.904 | REA^ECS 0.951 | REA^ECS without zoom 0.947
+    REA^ECS-no-zoom - REA: +0.037 [+0.022, +0.053]
+    REA^ECS-no-zoom - REA^zoom: +0.043 [+0.027, +0.061]
+    zoom's extra contribution: +0.004 [-0.002, +0.010]
+ B3 equal compute (4 passes each): REA_3 AUROC 0.869 vs ECS 0.921; REA_3^ECS (7 passes) 0.943 vs REA_7 (8 passes) 0.909
+    ECS - REA_3 (same 4 passes): +0.052 [+0.028, +0.079]
+    REA_3^ECS - REA_7: +0.034 [+0.019, +0.049]
+ B4 all errors at 5%: REA 0.562@0.042  ECS 0.678@0.045  logprob 0.551@0.049  logprob_fmt 0.516@0.049  REA^ECS 0.557@0.027
+ B4 all errors at 15%: REA 0.781@0.120  ECS 0.703@0.060  logprob 0.776@0.149  logprob_fmt 0.773@0.149  REA^ECS 0.897@0.117
+ B8 AUROC within question type (size-weighted): REA 0.849  ECS 0.878  logprob 0.833  REA^ECS 0.922 | question-type accuracy alone (uses labels): 0.859
+ B5 combination rule AUROC: min 0.951  mean 0.959  product 0.955
+ B6 correctness at 02%: accuracy 0.641; AUROC REA 0.903 ECS 0.895 logprob 0.919 REA^ECS 0.941; gain over REA +0.038 [+0.023, +0.051]
+ B6 correctness at 10%: accuracy 0.765; AUROC REA 0.890 ECS 0.901 logprob 0.892 REA^ECS 0.926; gain over REA +0.037 [+0.022, +0.053]
+
+######## internvl2  N=1283  (REA and correctness reconstructed exactly from raw answers)
+ B1 format: prefixed 860 (accuracy 0.647), bare 423 (accuracy 0.541); mean logprob prefixed -0.150, bare -0.410
+    AUROC logprob (as reported): 0.853 | within bare 0.857 | within prefixed 0.861
+    AUROC logprob ranked within format: 0.856 | within bare 0.857 | within prefixed 0.861
+    AUROC ECS: 0.872 | within bare 0.891 | within prefixed 0.858
+    ECS - format-ranked logprob: +0.017 [-0.006, +0.041]
+    rank(REA^ECS) 0.922 vs rank(REA^format-ranked logprob) 0.910: +0.013 [+0.000, +0.027]
+    IBEM at 5%: ECS 0.143@0.018  logprob 0.125@0.050  logprob_fmt 0.196@0.050
+    IBEM at 15%: ECS 0.464@0.130  logprob 0.357@0.149  logprob_fmt 0.339@0.149
+ B2 AUROC: REA 0.905 | REA^zoom (one more restyling) 0.889 | REA^ECS 0.922 | REA^ECS without zoom 0.893
+    REA^ECS-no-zoom - REA: -0.013 [-0.031, +0.005]
+    REA^ECS-no-zoom - REA^zoom: +0.003 [-0.016, +0.023]
+    zoom's extra contribution: +0.029 [+0.019, +0.041]
+ B3 equal compute (4 passes each): REA_3 AUROC 0.862 vs ECS 0.872; REA_3^ECS (7 passes) 0.900 vs REA_7 (8 passes) 0.905
+    ECS - REA_3 (same 4 passes): +0.010 [-0.016, +0.036]
+    REA_3^ECS - REA_7: -0.005 [-0.020, +0.009]
+ B4 all errors at 5%: REA 0.556@0.042  ECS 0.309@0.018  logprob 0.432@0.050  logprob_fmt 0.490@0.050  REA^ECS 0.548@0.031
+ B4 all errors at 15%: REA 0.793@0.134  ECS 0.685@0.130  logprob 0.687@0.149  logprob_fmt 0.697@0.149  REA^ECS 0.827@0.132
+ B8 AUROC within question type (size-weighted): REA 0.847  ECS 0.811  logprob 0.739  REA^ECS 0.889 | question-type accuracy alone (uses labels): 0.822
+ B5 combination rule AUROC: min 0.922  mean 0.936  product 0.930
+ B6 correctness at 02%: accuracy 0.547; AUROC REA 0.905 ECS 0.864 logprob 0.874 REA^ECS 0.919; gain over REA +0.013 [+0.001, +0.026]
+ B6 correctness at 10%: accuracy 0.670; AUROC REA 0.881 ECS 0.852 logprob 0.822 REA^ECS 0.897; gain over REA +0.016 [+0.002, +0.032]
+
+######## Claude Sonnet 5, seed 0
+  all wrong (n=28): zoom fires 23, any data edit fires 22; data-only 1, zoom-only 1
+  numeric wrong (n=26): zoom fires 22, any data edit fires 22; data-only 1, zoom-only 0
+  correct (n=233): zoom fires 6, any data edit fires 15
+  scale vs zoom on numeric wrong answers: scale-only 1, zoom-only 1, McNemar p=1

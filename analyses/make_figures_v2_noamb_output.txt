@@ -1,0 +1,14 @@
+wrote fig_teaser_pipeline
+wrote fig_teaser_split
+wrote fig_method_checks
+  PR qwen7b nopie=False: ECS AP=0.772, REA AP=0.680, logprob AP=0.648, REA∧ECS AP=0.815
+  PR qwen3b nopie=False: ECS AP=0.783, REA AP=0.697, logprob AP=0.768, REA∧ECS AP=0.804
+  PR internvl2 nopie=False: ECS AP=0.783, REA AP=0.780, logprob AP=0.769, REA∧ECS AP=0.836
+wrote fig_pr_curves
+wrote fig_threshold_prf
+  PR qwen7b nopie=True: ECS AP=0.812, REA AP=0.797, logprob AP=0.707, REA∧ECS AP=0.882
+  PR qwen3b nopie=True: ECS AP=0.799, REA AP=0.791, logprob AP=0.801, REA∧ECS AP=0.847
+  PR internvl2 nopie=True: ECS AP=0.781, REA AP=0.847, logprob AP=0.792, REA∧ECS AP=0.857
+wrote fig_pr_curves_nopie
+wrote fig_threshold_prf_nopie
+wrote fig_signal_bars

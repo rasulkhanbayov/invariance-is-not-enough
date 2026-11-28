@@ -1,0 +1,622 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage[flushleft]{threeparttable}
+\sisetup{table-number-alignment=center, detect-weight=true, detect-inline-weight=math}
+\usepackage{graphicx}
+\usepackage{xcolor}
+% Shared figure palette (same hex values as figure_scripts/make_figures.py)
+\definecolor{ecsblue}{HTML}{3775BA}\definecolor{reagray}{HTML}{767676}\definecolor{errred}{HTML}{B64342}
+\definecolor{combgreen}{HTML}{4E9A4E}\definecolor{lpviolet}{HTML}{9A4D8E}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,patterns}
+
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\rf}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\ecs}{\mathrm{ECS}}
+\newcommand{\rea}{\mathrm{REA}}
+\newcommand{\Cent}{\mathcal{C}}
+\newcommand{\Und}{\mathcal{U}}
+\newcommand{\dprob}{\pi}
+% #1 rate, #2 CI lower, #3 CI upper. A dot-and-interval on a shared 0..1 axis,
+% so a reader sees both the estimate and what it rests on without arithmetic.
+\newlength{\cilen}\setlength{\cilen}{18mm}
+\newcommand{\ci}[3]{%
+  \begin{tikzpicture}[baseline=-0.55ex,x=\cilen,y=\cilen]
+    \draw[gray!25,line width=2.6pt] (0,0) -- (1,0);
+    \draw[ecsblue!75,line width=1.1pt] (#2,0) -- (#3,0);
+    \fill[ecsblue] (#1,0) circle (1.15pt);
+  \end{tikzpicture}}
+
+\title{Consistency Has a Computable Blind Spot:\\Detecting Vision-Language Chart-Reading Errors\\with Equivariance}
+
+\author{Anonymous Authors \\ Affiliation withheld for double-blind review}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Label-free reliability checks for vision-language models usually test \emph{invariance}. They trust answers that survive restyling or rewording, so a model that misreads a chart the same way in every style is certified as reliable. We show that a persistent error is invisible to an edit exactly when the two commute at the true answer. The errors a set of edits misses can therefore be computed in advance, and invariance misses every style-independent error. We instead test \emph{equivariance}, editing the chart's data so the correct answer changes by a known amount. At zero tolerance, scale and offset edits together provably expose every persistent affine misreading. We turn this into the Equivariance-Consistency Score (ECS), which needs no labels outside extremum questions, and release the \textbf{REND-EQUIV} benchmark with its ambiguous questions removed. In a pre-registered test on the primary model, Qwen2.5-VL-7B, numeric edits expose errors that restyling leaves unchanged more often than an identity edit does. Combined with invariance, ECS raises AUROC on all three open models, and alone it matches or exceeds token log-probability. Agreement under restyling is therefore no evidence against systematic errors, though one persistent affine map explains only $38$--$65\%$ of the primary model's wrong numeric answers.
+\end{abstract}
+
+%================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Vision-language models (VLMs) are now used to read charts and figures, yet they still hallucinate chart content \citep{charthal2025} and stay overconfident on degraded charts \citep{losingplot2025}. A wrong value can then mislead a user who cannot check it. Many label-free methods therefore judge reliability by \emph{consistency}, trusting a model that gives the same answer every time more than one that does not \citep{khan2024consistency,decc2024,zoomconsistency2026}. Charts suit this test well. Many are drawn by a program from data, so the same data can be redrawn in many styles that share one correct answer, and a faithful reader should give that answer in every style. Recent work turns this agreement into a reliability signal that needs no labels \citep{renderequiv_prior}. Hallucination detectors perturb the image and the prompt in a similar way \citep{vluncertainty2024}, and so do metamorphic robustness tests \citep{metara2026}. All of these methods change the input and expect the answer to stay the same.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_teaser_split.pdf}
+\captionof{figure}{\textbf{Invariance certifies a consistent misreading, and a data edit exposes it.} Qwen2.5-VL-7B reads the bar `Delta', worth $12$ on a logarithmic axis, as $10$ in every restyling, so invariance rates its answer as reliable. After the data are doubled, a faithful reader would give twice its own first answer, $20$. The model says $50$, so ECS flags the error without any label.}
+\label{fig:teaser}
+\end{figure}
+
+These checks share a blind spot, and it comes from the check itself, not from its implementation. Suppose a model misreads a figure in a way that does not depend on style, for instance by adding a constant to every value it reports or by scaling every value by a constant. Restyling leaves such an error unchanged, so the model's answers agree across re-renderings, and an invariance signal reads that agreement as confidence. The metamorphic-testing literature names this failure, noting that semantic-consistency relations produce false negatives when a model repeats the same wrong assertion across all input variations \citep{mtsurvey2026}. In language models, such self-consistent errors persist as models grow, and common detectors struggle on them \citep{tan2025tooconsistent}.
+
+What a label-free check will miss is rarely known in advance. We ask \emph{which errors such a check can detect at all, and how to design checks that reach the errors invariance misses}. The answer turns on commutation. An edit misses a persistent error exactly when the error commutes, at the true answer, with the edit's answer-transform, the change the edit forces on the correct answer. This extends an empirical observation from metamorphic testing, that a fault goes undetected when it shares a test suite's invariances \citep{li2026dvgmt}, to equivariant edits, and makes it computable in advance. Invariance asks the answer not to change, every error commutes with that, and so no invariance check can expose a systematic error.
+
+The alternative is the opposite check, equivariance. We edit the figure's underlying \emph{data}, so the correct answer must change by an amount we can compute. Doubling every value doubles a read-off, and adding $10$ to every value adds $10$ to it. A faithful reader's answer to the edited figure is then its own base answer, transformed the same way, so the check needs no label. Figure~\ref{fig:teaser} shows a real case, which Appendix~\ref{app:revision} follows in detail. The theory also predicts which edit types should fire on which errors, and we test that prediction.
+
+\paragraph{Contributions.}
+
+\noindent\textbf{(1) A characterization of what a set of edits can detect.} We prove that a set of edits $G$ misses exactly the errors that commute with every answer-transform $\varphi_g$ at the true answer (Theorem~\ref{thm:centralizer}). For affine errors this does not depend on the answer, and the missed set is the joint centralizer. Invariance is the case $\varphi_g=\mathrm{id}$, whose centralizer contains every error (Corollary~\ref{cor:invnothing}). At zero tolerance, a scale edit and an offset edit together detect every persistent, non-identity affine error, while a single swap is never complete for label permutations, because it cannot see a confusion of the two labels it swaps (Theorem~\ref{thm:affine}, Proposition~\ref{prop:perm}).
+
+\noindent\textbf{(2) A label-free detector and a matched benchmark.} The Equivariance-Consistency Score (ECS) applies up to three edits per question and scores the share of answers that move as the answer-transform requires (Section~\ref{sec:method}). It needs no training and no second model, and unlike counterfactual chart evaluation it needs no correct answer for the original or the edited chart, except on extremum questions, where its two edits rank the data and so use the answer. REND-EQUIV pairs $K{=}8$ renderings with these data edits over the same synthetic charts, so invariance and equivariance are compared on identical data (Section~\ref{sec:benchmark}). An audit of its question wording removes the templates whose text does not fix the scored quantity (Appendix~\ref{app:pie}).
+
+\noindent\textbf{(3) A test of the theory's predictions and of its scope.} The theory says which edit types should expose invariance-blind errors, the wrong answers that survive restyling. A pre-registered test on new errors of the primary model, Qwen2.5-VL-7B, confirms that numeric edits fire more often than the identity edit on such errors, though over all wrong answers the two fire equally often. The swap prediction is not supported, because most invariance-blind label errors keep their label when the two labels are swapped, which no permutation error does. With any data-edit residual as the flag, ECS catches $71$--$93\%$ of invariance-blind errors at $10$--$21\%$ false positives, and adding it to invariance raises the area under the ROC curve (AUROC) on every model. One persistent affine map explains $38$--$65\%$ of the primary model's wrong numeric answers, which bounds where the guarantees apply.
+
+Controlled data edits and equivariance relations are not new. They already serve as counterfactual tests against recomputed answers \citep{jiang2026chartographer,visualcounterfact2025,cvqa2023}, as training targets \citep{chartcf2026,tan2026equisd,pres2026selfconsistency} and as label-free uncertainty signals \citep{wang2019tta}. To our knowledge, what is new is a formal account of which errors a set of edits can reach, and a matched benchmark that tests it. One consequence is that agreement under restyling is no evidence against systematic errors.
+
+%================================================================
+
+%================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Invariance-based reliability for figures.} The closest prior work uses meaning-preserving re-rendering as a label-free invariance signal, both to predict correctness and to aggregate answers \citep{renderequiv_prior}. It names the failure mode we study but does not resolve it. Chart-robustness studies perturb or corrupt figures and report instability \citep{robustcqa2024,losingplot2025}, and failures under style shift motivate recent training methods \citep{chartrvr2025}. All of these rest on invariance relations.
+
+\paragraph{Consistent errors.} Consistency signals have a known weakness. \citet{tan2025tooconsistent} define self-consistent errors, wrong answers that a model repeats across samples, and \citet{chauhan2026deck} predict that such entrenched errors escape consistency scorers and are caught only by a judge model with independent pretraining. Both remedies bring in a second model, whereas ECS keeps one model and changes the input data.
+
+\paragraph{Metamorphic testing and equivariance.} Metamorphic testing detects faults through input-output relations when no oracle is available \citep{mtsurvey2026,mtllm2025}. \citet{fluri2023superhuman} use logical consistency checks, such as monotonicity, to find mistakes in models without ground truth. MetaQA detects hallucinations with synonym and antonym relations on a model's own response \citep{yang2025metaqa}, and MetaRA applies invariance relations, each keeping the ground-truth answer fixed, to the robustness of multimodal VQA \citep{metara2026}. \citet{pres2026selfconsistency} frame both invariance, $f(g(x))=f(x)$, and equivariance, $f(g(x))=g'(f(x))$, as self-consistency targets for training. We use the same distinction for detection. Work on suite completeness has been combinatorial. Finding a minimum complete subset of metamorphic relations under a semantic-mutation fault model is Set-Cover-equivalent, hence NP-hard \citep{minmrcomplete2026}, and \citet{mtadequacy2024} propose adequacy criteria for metamorphic test suites. We instead characterize which errors a given set of relations reaches, in closed form for two error classes (Contribution 1).
+
+\paragraph{Counterfactual and edited charts.} Edited inputs test whether a model follows visual evidence rather than priors, through human-edited controls \citep{hallusionbench2024}, object swaps \citep{hallusegbench2025}, code-controlled chart edits \citep{chartcf2026} and visual counterfactuals \citep{visualcounterfact2025}. Related benchmarks ask hypothetical or counterfactual-premise questions \citep{chen2025charthqa,cvqa2023} and unanswerable or false-premise chart questions \citep{charthal2025}. Closest to our edits, Chartographer reverse-engineers real charts into code, varies the data, and recomputes each answer with executable question logic \citep{jiang2026chartographer}. It finds that models often fail on a changed chart after answering the original correctly. In metric reasoning on video, \citet{tan2026equisd} show that VLM predictions change by less than an exact scaling requires, and their EquiSD uses that relation as a label-free training signal. Chartographer and the counterfactual benchmarks score the edited input against a label, so they need the \emph{new} correct answer or a program that computes it, and EquiSD uses the relation to train, not to check single answers. An equivariance relation supplies a \emph{map} $\varphi_g$ from the old answer to the new one. Knowing the map is what makes label-free detection possible, since the residual is computed against the model's own base answer, with no label and no question program.
+
+\paragraph{Consistency as a confidence signal.} Many methods estimate confidence from model behavior. They resample responses \citep{wang2023selfconsistency}, rephrase the question \citep{khan2024consistency}, perturb the prompt while preserving its meaning \citep{vluncertainty2024}, decompose the task \citep{decc2024}, check multi-step geometry \citep{zoomconsistency2026}, or train the model to report calibrated confidence \citep{vlcalibration2026}. None of them varies the data against a known answer-transform. Elsewhere, test-time augmentation with inverse transforms yields label-free uncertainty for segmentation \citep{wang2019tta}, directional tests check that a prediction moves the right way after an edit \citep{ribeiro2020checklist}, and contrast sets test minimally edited inputs against labels \citep{gardner2020contrast}. Selective prediction and calibration frame our evaluation \citep{elyaniv2010foundations,guo2017calibration,srinivasan2024selective}, and test-time scaling motivates spending inference on edits \citep{snell2024scaling,chartcoca2025}.
+
+%================================================================
+\section{Method}
+\label{sec:method}
+
+ECS scores how consistently a model's answers follow known edits of a figure's data.
+
+\paragraph{Edits and answer-transforms.} Let $D$ be the data underlying a figure and $q$ a quantitative question with exact answer $a^\star(D,q)$ computed by a deterministic program. An \emph{edit operator} $g$ transforms the data and is paired with a known \emph{answer-transform} $\varphi_g$ with
+\begin{equation}
+a^\star\big(g(D),q\big) = \varphi_g\big(a^\star(D,q)\big).
+\label{eq:equiv}
+\end{equation}
+The transform $\varphi_g$ may depend on $q$ and $D$ (Section~\ref{sec:benchmark}). We render $g(D)$ in the \emph{same} visual style as $D$, so the data change is isolated from any style change.
+
+\paragraph{Equivariance-Consistency Score.} Let $\hat y = f(x,q)$ be the model's answer on the base rendering $x=R(D;\theta)$ and $\hat y_g$ its answer on the edited figure. A faithful reader satisfies $\hat y_g = \varphi_g(\hat y)$. We define the per-edit residual $\rho_g = d(\hat y_g,\ \varphi_g(\hat y))$. Here $d(x,y)=|x-y|/|y|$ is the relative error against the target for numeric answers, with an exact match required when the target is $0$, and $0/1$ disagreement, ignoring case, for label answers. ECS is the share of edits whose residual stays within tolerance,
+\begin{equation}
+\ecs(D,q) = \frac{1}{|G|}\sum_{g\in G}\mathbf{1}\big[\rho_g \le \tau_g\big] \in [0,1].
+\label{eq:ecs}
+\end{equation}
+The tolerance $\tau_g$ is $0$ for categorical and ordinal answers, where the transform is exact. For numeric answers it is a $5\%$ relative tolerance, held constant across every edit and chart family. ECS compares against the model's own base answer rather than $a^\star$, so it is label-free, with one exception. Delete-max maps every answer to the runner-up, which we compute from the data, so its residual checks the edited answer against the data directly. An unparseable edited answer counts as a residual. We flag an answer as unreliable when any data edit shows a residual, the rule that Theorem~\ref{thm:affine} assumes. Identity edits, zoom and the offset on a difference, cannot expose a persistent error (Corollary~\ref{cor:invnothing}), so the flag leaves them out, and the mean in Eq.~\ref{eq:ecs} ranks answers for AUROC. We also study $\min(\rea,\ecs)$, written REA $\wedge$ ECS, where re-rendering agreement, $\rea$, is the share of the seven restylings whose answer matches the base answer at the same tolerance \citep{renderequiv_prior}. Since $\min(\rea,\ecs)\le\rea$ pointwise, at a fixed threshold the combination flags a superset of what invariance flags.
+
+\paragraph{Composition of $G$ and scope.} Each instance carries one identity (zoom) edit as an invariance control, next to its equivariance edits, and this edit enters the average in Eq.~\ref{eq:ecs} but not the flag. Zoom leaves the data unchanged, so it cannot expose an error that does not depend on style (Section~\ref{sec:theory}), and for such errors it only lowers sensitivity. Appendix~\ref{app:revision} measures its net effect. Not every edit applies to every question type (Section~\ref{sec:benchmark}), so $|G|$ varies per instance, with $|G|\in\{1,2,3\}$ and a mean of $2.61$. ECS needs the figure's data and the question type. The type matters because adding the same amount to every value shifts a sum of $k$ values by $k$ times that amount and leaves a difference unchanged. ECS does not need the answer, except on extremum questions, where ranking the data for the two extremum edits yields it. It therefore suits settings where the deployer holds the data behind the figures but has no program that answers each question, such as a reporting tool that draws charts from its own tables and must field free-form questions about them.
+
+%================================================================
+\section{What equivariance testing can detect}
+\label{sec:theory}
+
+An edit can expose only the errors it interacts with. Suppose a model reads every value $2$ too high, so it answers $14$ for a bar worth $12$. Doubled, the bar is worth $24$ and the model says $26$, not the $28$ that doubling its own answer predicts, so the scale edit exposes the bias. With $10$ added, it says $24$, exactly its answer plus $10$, so the offset edit does not. The bias commutes with adding $10$ but not with doubling. The results below make this exact. Each follows in a few lines from the definitions, and the permutation counts are standard facts about centralizers in the symmetric group, so their value lies in the predictions they make.
+
+We model a reader as a deterministic answer map for the quantity asked. On data $D$ it reports $\hat a = e(a^\star(D,q))$, so $e=\mathrm{id}$ is a perfect reader. The analysis rests on three assumptions. The reader is deterministic, which holds here because decoding is greedy. A \emph{systematic} error does not depend on the rendering style $\theta$, which is what hides it from restyling. A \emph{persistent} error is the same map on the base and the edited figure, which the results below require. Section~\ref{sec:experiments} measures how often the last two fail. Throughout, $\mathcal{E}$ is a class of candidate error maps. For an edit with answer-transform $\varphi$ and tolerance $\tau\ge 0$ we define
+\[
+\Cent_\tau(\varphi)=\{e\in\mathcal{E} :\ d\big(e(\varphi(a^\star)),\varphi(e(a^\star))\big)\le\tau\}
+\]
+as the errors that $\varphi$ cannot separate at the true answer $a^\star$. The errors with $e\circ\varphi=\varphi\circ e$ commute with $\varphi$ at every answer. They form the \emph{centralizer} $\Cent(\varphi)$ of $\varphi$ in $\mathcal{E}$, and they lie in $\Cent_\tau(\varphi)$ on every instance. All edits of one question share a tolerance, because $\tau_g$ depends only on the answer type.
+
+\subsection{One edit}
+
+\begin{lemma}[Detectability by commutation]
+\label{prop:commute}
+Let $g$ be an edit with answer-transform $\varphi_g$ satisfying Eq.~\ref{eq:equiv}, and let $e$ be a systematic error applied identically to the base and edited figures. The equivariance residual satisfies $\rho_g\le\tau$ if and only if $e\in\Cent_\tau(\varphi_g)$. In particular the residual vanishes exactly when $e$ and $\varphi_g$ commute at $a^\star$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Persistence and Eq.~\ref{eq:equiv} give $\hat y_g = e(\varphi_g(a^\star))$ against a target $\varphi_g(e(a^\star))$, so $\rho_g$ is exactly the distance between the two compositions. Figure~\ref{fig:square} in Appendix~\ref{app:proof} draws this square.
+\end{proof}
+
+\subsection{A suite of edits}
+
+\begin{theorem}[Undetectable set is a joint centralizer]
+\label{thm:centralizer}
+Adopt the hypotheses of Lemma~\ref{prop:commute} for every $g\in G$. The systematic errors producing no detectable residual anywhere in the suite are
+\[
+\Und_\tau(G) \;=\; \bigcap_{g\in G}\Cent_\tau(\varphi_g).
+\]
+\end{theorem}
+
+Whether a suite is enough for a stated error class is thus a set computation, done before any model is run. Adding edits can only shrink $\Und_\tau(G)$, and loosening $\tau$ can only enlarge it. At zero tolerance $\Und_0(G)$ contains the joint centralizer $\bigcap_g\Cent(\varphi_g)$ and equals it when residuals do not depend on $a^\star$, as for affine errors. For label permutations it does depend on $a^\star$, so the set computed for one instance uses its data.
+
+\begin{corollary}[Invariance contributes nothing structurally]
+\label{cor:invnothing}
+$\Cent_\tau(\mathrm{id})=\mathcal{E}$ for every $\tau\ge0$, so $\Und_\tau(G\cup\{\mathrm{id}\})=\Und_\tau(G)$ for every suite $G$. Combining an invariance relation with an equivariance suite leaves the undetectable set exactly as it was.
+\end{corollary}
+
+Restyling and zoom leave the data unchanged, so their transform is the identity. The corollary follows from the definitions, so the experiments test its assumption instead. Zoom should flag no invariance-blind error, and the share it flags is a lower bound on how often style-independence fails (Table~\ref{tab:e3}).
+
+\subsection{Complete and incomplete suites}
+
+\begin{theorem}[Completeness for affine errors]
+\label{thm:affine}
+Let $\mathcal{E}_{\mathrm{aff}}=\{a\mapsto\alpha a+\beta\}$ and $G=\{\varphi_c: a\mapsto ca,\ \psi_\delta: a\mapsto a+\delta\}$ with $c\neq 1$, $\delta\neq 0$. Then $\Und_0(G)=\{\mathrm{id}\}$: every non-identity affine reading error produces a nonzero residual on at least one of the two edits, at every $a^\star$. Neither edit alone suffices, since $\Und_0(\{\varphi_c\})=\{a\mapsto\alpha a\}$ and $\Und_0(\{\psi_\delta\})=\{a\mapsto a+\beta\}$, which meet only in the identity.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+We have $e(\varphi_c(a))-\varphi_c(e(a))=\beta(1-c)$, which vanishes for all $a$ iff $\beta=0$ when $c\neq1$. Similarly, $e(\psi_\delta(a))-\psi_\delta(e(a))=\delta(\alpha-1)$, which vanishes iff $\alpha=1$ when $\delta\neq0$. Requiring both gives $\alpha=1,\beta=0$. Neither condition involves $a$, so the result holds on every instance. Appendix~\ref{app:proof} gives the single-edit counterexamples.
+\end{proof}
+Doubling the data doubles the true answer but not an additive bias, so scale exposes $\beta$, and an offset exposes $\alpha$ in the same way. The default flag of ECS fires on any data-edit residual, as the theorem assumes, but the theorem is exact only at zero tolerance. At $5\%$ our fixed offset exposes only multiplicative misreadings above about $31\%$ at the median instance (Appendix~\ref{app:proof}). The guarantee is also about the class, not about a model, and real reading errors need not be affine. Section~\ref{sec:experiments} measures what the tolerance costs and how many errors one persistent affine map explains. Label permutations behave differently.
+
+\begin{proposition}[Incompleteness for label permutations]
+\label{prop:perm}
+Let $\mathcal{E}=S_m$ act on $m$ category labels. The centralizer of a swap $\varphi=(A\,B)$ consists of the permutations that map the pair $\{A,B\}$ to itself, $2(m{-}2)!$ of them. It contains $\varphi$, so a model that consistently confuses A with B is invisible to the edit that swaps A and B, and no single swap is complete.
+\end{proposition}
+
+Every answer to a comparison question is one of the two labels the swap exchanges, and on extremum questions the swap exchanges the two largest items. A persistent permutation error that answers with the other label of the pair is therefore invisible, so swaps should reach few label errors when wrong extremum answers name the runner-up. Swaps that chain all labels do better. A cyclic relabeling of five or more labels leaves fewer permutations that pass unexposed on every instance, though on a single instance it misses more than a swap (Appendix~\ref{app:proof}). REND-EQUIV applies one swap per instance.
+
+\paragraph{Rates over a population.} Errors differ across instances, so let $e$ be drawn from a distribution $P$ over $\mathcal{E}$. Edit $g$ then exposes a share $1-P(\Cent_\tau(\varphi_g))$ of errors, with $\Cent_\tau$ taken at each instance's $a^\star$, and the identity none. A suite that flags any residual exposes at least as much as its best edit, since $\Und_\tau(G)\subseteq\Cent_\tau(\varphi_g)$. None of this requires knowing $P$ or independent edits. Under persistence, which also rules out edits that change difficulty (Section~\ref{sec:benchmark}), each rate in Table~\ref{tab:e3} thus estimates the error mass outside that edit's centralizer.
+
+\section{The REND-EQUIV Benchmark}
+\label{sec:benchmark}
+
+REND-EQUIV extends a render-equivalence generator with controlled edits, so every instance carries matched invariance and equivariance sets over the same data. Each instance holds the data, the question and its exact answer, $K{=}8$ renderings (the base and seven restylings), and edited figures with their transforms, rendered in the base style. Five edits come with exact answer-transforms. We multiply every plotted value by $c{=}2$ ($\varphi_g(a)=ca$, multiplicative), add $\Delta{=}10$ to every value (additive), delete the largest item (the answer becomes the runner-up, ordinal), swap two labels (permutation), and widen the axis range by $30\%$ (identity, an invariance control). Axes rescale with the data, so on a linear axis the doubled chart differs from the base mainly in its tick labels. The first two edits form the complete suite of Theorem~\ref{thm:affine}, except on difference questions, where the offset cancels and acts as an identity. The swap forms the incomplete suite of Proposition~\ref{prop:perm}. Appendix~\ref{app:impl} lists the edits per question type and how each transform was checked.
+
+Some generated questions do not say what they score. Pie value read-offs are scored against values that the chart never prints, the log-axis trend question names a series that does not exist, and several grouped-bar and line questions are scored on totals or last points that the text does not mention. The models answer the other reading. On grouped-bar extremum questions the primary model is right on all $21$ items where the largest total also holds the tallest bar and on none of the $23$ where it does not. We remove these items, chosen from the data and question alone (Appendix~\ref{app:pie}).
+
+Each edit keeps the chart family and the question text, and each data edit keeps the base style. On all three models swaps and zoom change accuracy by at most $2.0$ points, scale makes the edited instance $2.2$--$3.6$ points easier and offset $3.8$--$9.4$, and delete-max changes it by $-2.8$ to $+7.3$. An easier edited instance can produce a residual that is not a reading error, and Appendix~\ref{app:revision} tests this by restriction.
+
+Our headline population is the \emph{invariance-blind error mass} (IBEM). It contains the wrong answers with $\rea\ge0.75$, where at least six of the seven restylings agree with the base answer, so an invariance signal rates them as reliable.
+
+%================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Setup.}
+Every model answer comes from real inference. The released artifact holds the raw outputs, scoring scripts and exact commands. REND-EQUIV has $N{=}300$ instances per independently generated data seed, 50 per chart family, each drawn in $K{=}8$ styles. After the exclusions, our primary model, Qwen2.5-VL-7B \citep{qwen25vl}, has $N{=}779$ instances over three data seeds. We also test Qwen2.5-VL-3B and InternVL2-8B \citep{internvl2} ($N{=}1283$ each, five seeds). Inference is greedy, with fixed prompts (Appendix~\ref{app:impl}), on one A100 GPU. One seed of the primary model took $0.25$ GPU-hours, all main runs together under $3$, and the pre-registered runs under $3$ more (Appendix~\ref{app:revision}).
+The baselines are \textbf{REA} \citep{renderequiv_prior}, \textbf{token log-probability} (logprob), \textbf{self-consistency} (eight samples at $T{=}0.7$, seed $0$) and \textbf{semantic entropy} \citep{kuhn2023semantic} from the same samples.
+A numeric answer is correct within $5\%$ relative error of $a^\star$, and a label answer when it matches, ignoring case. Accuracy and combined-signal AUROC are stable across seeds for all three models (sample SD $\le0.03$, Appendix~\ref{app:e3}).
+
+\subsection*{The predicted ordering}
+
+IBEM contains $n{=}26$ instances on the primary model ($3.3\%$ of $N{=}779$), $18$ of them on log axes, and $45$ and $56$ on the other two models. Table~\ref{tab:e3} gives the share that each edit type catches and its false flags on correct answers.
+
+By Theorem~\ref{thm:affine} each numeric edit alone misses one sub-family of affine errors, pure scalings for scale and pure shifts for offset, and by Corollary~\ref{cor:invnothing} the identity edit misses every style-independent error. Every test uses the instance as its unit. Zoom fires on $29$--$50\%$ of numeric invariance-blind errors, so style-independence often fails. On the same errors numeric edits fire more often than zoom on all three models, though not significantly (sign test $p=0.48$, $0.33$ and $0.092$). A pre-registered test on new data of the primary model confirms the gap, $136$ against $53$ among $252$ errors (one-sided sign test $p=6.7\times10^{-10}$, Appendix~\ref{app:revision}). Over all $1368$ wrong numeric answers of those seeds the two fire equally often ($423$ against $431$), as expected when most errors depend on style. Data edits thus expose the errors that restyling leaves unchanged, which is the theory's claim, not a general advantage over restyling.
+
+The fixed offset is the weaker numeric edit at $5\%$ tolerance. Scale fires alone on $10$ and $16$ errors of the Qwen models and the offset alone on $2$ and $4$ (exact McNemar $p=0.039$ and $0.012$), as the margin argument of Section~\ref{sec:theory} predicts, and an offset set to the chart's mean value catches $17$ of the primary model's $19$ errors instead of $8$ (Appendix~\ref{app:revision}).
+
+Proposition~\ref{prop:perm} predicts that a swap misses a permutation that confuses the two swapped labels. The swap instead fires on $1$ of $2$, $8$ of $9$ and $23$ of $28$ invariance-blind label errors, in $1$, $8$ and $17$ of them because the model keeps its label after the swap. Such an answer ignores the data, which no permutation error does, so the predicted advantage of numeric edits over swaps does not appear (Appendix~\ref{app:revision}).
+
+\begin{table}[h]
+\centering
+\begin{threeparttable}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\setlength{\cilen}{11mm}
+\begin{tabular}{@{}l c c l r@{}}
+\toprule
+\textbf{Edit type} & \textbf{Pred.} & \textbf{Flagged} & \textbf{Rate} & \textbf{Correct}\\
+\midrule
+\addlinespace[1pt]
+\multicolumn{5}{@{}l}{\textit{Large centralizer, little detection predicted}}\\
+Identity (zoom)\tnote{a} & none & 12/26 & \ci{0.462}{0.266}{0.666} & 40/596\\
+Offset, difference\tnote{b} & none & 1/5 & \ci{0.200}{0.005}{0.716} & 1/4\\
+Swap (permutation)\tnote{d} & $\sim$none & 1/2 & \ci{0.500}{0.013}{0.987} & 11/398\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textit{Small centralizer, detection predicted}}\\
+Delete-max\tnote{c} & partial & 0/2 & \ci{0.000}{0.000}{0.842} & 12/174\\
+Offset (additive) & high & 8/19 & \ci{0.421}{0.203}{0.665} & 18/153\\
+Scale (multiplicative) & high & 20/24 & \ci{0.833}{0.626}{0.953} & 20/157\\
+\addlinespace[1pt]
+& & & {\scriptsize\makebox[\cilen][s]{0\hfill0.5\hfill1}} & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[] Predictions come from the theory. Bars are exact 95\% intervals. Rows are not matched on errors (tests in the text). Correct counts false flags on correct answers.
+\item[a] Zero for a style-independent error (Corollary~\ref{cor:invnothing}).
+\item[b] The offset cancels in a difference.
+\item[c] Heuristic, since no stated result covers delete-max.
+\item[d] Assumes the wrong label is the other swapped label (Proposition~\ref{prop:perm}).
+\end{tablenotes}
+\end{threeparttable}
+\captionof{table}{Detection of invariance-blind errors by edit type, on the $n{=}26$ such errors of Qwen2.5-VL-7B ($N{=}779$, three seeds), and false flags on correct answers. Scale catches the most, as predicted. Zoom, predicted to catch none, catches $12$, so many of these errors are not style-independent.}
+\label{tab:e3}
+\end{table}
+
+No edit produces a residual on $2$ of the $26$ invariance-blind errors, $3$ of the $45$ and $15$ of the $56$, which by Theorem~\ref{thm:centralizer} should lie in the joint centralizer of the deployed edits. On a REA-independent sample of $140$ hand-inspected wrong answers, a numeric edit fires on $108$ of $120$ numeric errors and the swap on $12$ of $20$ categorical ones (Appendix~\ref{app:revision}).
+
+\subsection*{How far the error model reaches}
+
+The default flag fires on any data-edit residual, as Theorem~\ref{thm:affine} assumes, and catches $23$ of the primary model's $26$ invariance-blind errors, where a two-of-three mean rule catches $14$. We also test persistence offline. One fixed map $a\mapsto\alpha a+\beta$ should explain a wrong numeric answer on the base figure and on both numeric edits, which over-determine $(\alpha,\beta)$. Leaving out difference questions, $56$ of the primary model's $147$ such errors fit at $5\%$ tolerance ($38\%$, 95\% CI $[30,47]$) and $96$ ($65\%$) at $10\%$, and $32$--$59\%$ on the other two models. The small fixed offset makes the test lenient, and at $2\%$ tolerance the share falls to $21\%$. The rest fall outside the theory, and only $2$ of the $51$ that fail even at $10\%$ are invariance-blind (Appendix~\ref{app:revision}).
+
+\subsection*{Comparison with other reliability signals}
+
+Table~\ref{tab:e1} reports each signal's correctness AUROC and its IBEM detection at matched false-positive budgets of $5\%$ and $15\%$. Within the same budget ECS and token logprob reach similar shares, and on every model the interval of their difference includes zero. The default flag works at a higher false-positive rate, catching $88.5\%$, $93.3\%$ and $71.4\%$ of IBEM while flagging $9.6\%$, $11.9\%$ and $21.1\%$ of correct answers (Appendix~\ref{app:e3}).
+
+\begin{table}[h]
+\centering
+\begin{threeparttable}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}l c S[table-format=1.3] S[table-format=2.1] S[table-format=2.1]@{}}
+\toprule
+\textbf{Signal} & \textbf{Cost}\tnote{a} & {\textbf{AUROC}\,$\uparrow$} & {\textbf{IB5}\,\%\,$\uparrow$}\tnote{b} & {\textbf{IB15}\,\%\,$\uparrow$}\tnote{b}\\
+\midrule
+\addlinespace[1pt]
+\multicolumn{5}{@{}l}{\textit{Signals that vary the output or its scoring}}\\
+Token logprob & 1 & 0.861 & \bfseries 53.8 & 61.5\\
+Self-consist.\tnote{d} & 9 & 0.801 & 50.0 & 66.7\\
+Sem.\ entropy\tnote{d} & 9 & 0.882 & 58.3 & 66.7\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textit{Signals that vary the input}}\\
+REA & 8 & 0.911 & 0.0\tnote{c} & 0.0\tnote{c}\\
+\textbf{ECS} & 4 & 0.931 & \bfseries 53.8 & \bfseries 92.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textit{Combination}}\\
+REA $\wedge$ ECS & 11 & \bfseries 0.965 & \bfseries 53.8\tnote{e} & 53.8\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[] Bold is the best value per column among signals measured on all three seeds.
+\item[a] Forward passes per instance, with $|G|{\le}3$ edits for ECS.
+\item[b] Percent of IBEM ($n{=}26$) caught. Thresholds use labels, so these compare signals and are not deployable (Appendix~\ref{app:e3}).
+\item[c] IBEM requires $\rea\ge0.75$, and the REA threshold stays below it.
+\item[d] Seed $0$ only ($N{=}263$, $n_{\text{IBEM}}{=}12$), where ECS gives $58.3$, $83.3$ and AUROC $0.940$.
+\item[e] The same $14$ errors as ECS, by construction, since $\rea\ge0.75$ on IBEM.
+\end{tablenotes}
+\end{threeparttable}
+\captionof{table}{Correctness detection (AUROC) and detection of invariance-blind errors at matched false-positive budgets (IB5, IB15) on Qwen2.5-VL-7B, over $N{=}779$ instances from three seeds. At matched budgets ECS alone catches about as many invariance-blind errors as token logprob, and combining it with REA gives the highest AUROC. Appendix~\ref{app:figs} plots all three models.}
+\label{tab:e1}
+\end{table}
+
+On AUROC, ECS scores $0.931$ on the primary model, against $0.911$ for REA, a lead within noise, and $0.861$ for token logprob ($+0.070$, 95\% CI $[0.036,0.102]$). On the two further models it is within noise of token logprob, and REA scores higher on InternVL2-8B ($0.905$ against $0.872$). Part of every pooled AUROC separates easy from hard question types, since a score that knows each type's accuracy reaches $0.82$--$0.89$. Within question types ECS is within noise of REA on all three models and above token logprob on the two further ones, and it needs no token probabilities (Appendix~\ref{app:revision}).
+
+Combining the two signals raises AUROC from $0.911$ to $0.965$ (gain $+0.054$, 95\% CI $[0.034,0.077]$, and $+0.042$ and $+0.017$ on the two further models, all excluding zero) and beats REA combined with token logprob on two of three models (Appendix~\ref{app:e3}). The gain holds within question types on all three models, on InternVL2-8B only with zoom. It trades IBEM detection for ranking, catching $53.8\%$ of the primary model's IBEM at a $15\%$ budget against $92.3\%$ for ECS alone (Appendix~\ref{app:e3}).
+
+\subsection*{A re-plot pilot toward real figures}
+
+We ran a pilot on ChartQA \citep{masry2022chartqa}. A model outside the evaluated set extracts each chart's table, and we re-plot it with a ${\times}2$ scale edit, so the evaluated models see real data and questions but not real rendering. Extraction succeeds on $94.8\%$ of $230$ numeric questions, and we score the $184$ whose correct answer doubles with the data (Appendix~\ref{app:pilot}). GPT-4o and Claude Sonnet~4 answer inconsistently on $39.9\%$ and $11.9\%$ of them. GPT-4o's inconsistent answers are wrong almost twice as often ($55.1\%$ against $28.8\%$, Fisher $p<0.001$), while Claude Sonnet~4's gap is small and not significant ($28.6\%$ against $19.4\%$). A single edit separates correct from wrong answers only weakly (AUROC $0.63$ and $0.53$), an additive edit behaves alike, and evaluation on original images is the main open step.
+
+%================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The central claim is that a suite's blind spot can be computed before the suite is run. By Theorem~\ref{thm:centralizer}, whether a suite is enough has an answer for any stated error class, not an opinion. The experiments support one prediction and contradict another. Data edits expose restyling-stable numeric errors more often than an identity edit, but the swap catches most label errors, because those errors are not permutations.
+
+For deployment, an invariance-based reliability score cannot vouch for answers that may carry systematic errors (Corollary~\ref{cor:invnothing}), and checks should be chosen by the error classes they must reach. For numeric read-offs, a scale edit and an offset edit sized to the plotted values cover persistent affine errors if either residual raises a flag, at the cost of two extra forward passes. A text cross-check over held data is an alternative, below ECS within question types on both models tested (Appendix~\ref{app:revision}). Benchmarks of this kind also need their question wording audited, since more than half of our first invariance-blind set came from questions that did not say what they scored. Appendix~\ref{app:mt} relates the characterization to classifier metamorphic testing.
+
+%================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked which errors a label-free consistency check can detect. An edit detects a systematic, persistent reading error exactly when the error does not commute with the edit's answer-transform at the true answer, so invariance checks miss every style-independent error, while at zero tolerance a scale edit and an offset edit reach every persistent affine one. ECS turns this into a detector that needs no labels outside extremum questions. In a pre-registered test, numeric edits expose invariance-blind errors more often than the identity edit, and combining ECS with invariance raises AUROC on all three models. The swap prediction fails, because these label errors ignore the data instead of permuting it. One persistent affine map explains $38$--$65\%$ of the primary model's wrong numeric answers, which bounds the guarantees.
+
+%================================================================
+\section{Limitations}
+
+The theory describes what can be detected within a hypothesized error class. Real reading errors can be stochastic under sampling and are often input-dependent, and they need not be affine or permutation-valued. Theorem~\ref{thm:affine} is therefore a guarantee about $\mathcal{E}_{\mathrm{aff}}$ rather than about any model. What the experiments can test is the ordering over edit types, which holds only in part, not the completeness guarantee itself. One persistent affine map explains only $38$--$65\%$ of the primary model's wrong numeric answers (Section~\ref{sec:experiments}), and the remainder fall outside the theory. The completeness guarantee holds at zero tolerance, and the $5\%$ tolerance gives part of it up (Sections~\ref{sec:theory} and~\ref{sec:experiments}). The cyclic-relabeling design rule (Corollary~\ref{cor:design}) holds only for errors that persist across instances, and on our probe it fires mostly on correctly answered instances (Appendix~\ref{app:cyclic}). The claim that the blind spot covers every invariance-family method rests on the theory and on re-rendering agreement. Our probe of perturbation uncertainty held no invariance-blind error once ambiguous questions were removed. Each edit type applies only to some question types, so comparisons between edit types are partly comparisons between question types. Only the identity edit can be compared with the others on the same errors, and the data edits fire more often only among errors that restyling leaves unchanged. The new-data test of numeric against identity edits used the primary model only. The scale factor $c{=}2$ and the $30\%$ zoom were never varied.
+
+ECS requires the figure's underlying data, so it applies directly to figures rendered by a program. Real figures need digitization. In our pilot it succeeded automatically on $94.8\%$ of in-scope ChartQA instances (Appendix~\ref{app:pilot}), and the pilot evaluates re-plots rather than original images. We do not address scanned figures. ECS detects errors but does not repair them, costs $|G|$ additional forward passes, and has false negatives by construction whenever an error lies in the joint centralizer of the suite. Its default flag also fires on $10$--$21\%$ of correct answers.
+
+Delete-max and offset make the edited instance measurably easier on some models (Section~\ref{sec:benchmark}). For those edits some residuals may come from the easier figure, although restricting to edited answers that are also wrong leaves the numeric edits' rates nearly unchanged (Appendix~\ref{app:revision}). The identity-edit rate is measured on errors selected for stability under re-rendering, so we also report a REA-independent sample, which the authors, not external annotators, inspected. Finally, we excluded pie value read-offs and $142$ items from four ambiguously worded templates after finding that the scored answer is not what the question asks (Appendix~\ref{app:pie}). Other generated questions could hide subtler flaws of this kind, and the invariance-blind sets that remain are small ($26$, $45$ and $56$ errors).
+
+%================================================================
+\section{Ethical considerations and broader impact}
+The work uses public models and synthetic, programmatically generated figures, plus a pilot over a public benchmark. No human subjects and no private data are involved. The authors, not external annotators, performed the hand inspection of wrong answers (Appendix~\ref{app:revision}). We release the edit operators, the ECS implementation, the matched sets, the chart data, and the evaluation scripts with their seeds and environment files at \url{https://anonymous.4open.science/r/rend-equiv-2811/}. Qwen2.5-VL-7B uses the Apache License 2.0, InternVL2-8B the MIT License and ChartQA \citep{masry2022chartqa} GPL-3.0. Qwen2.5-VL-3B uses the Qwen RESEARCH LICENSE AGREEMENT, which restricts use to non-commercial research with attribution, and our use is consistent with it. We used GPT-4o, Claude Sonnet~4 and Gemini~2.5~Flash for the real-figure pilot and Claude Sonnet~5 for one appendix run, only through their APIs and under their providers' terms of use. We redistribute no model weights.
+
+A detector that flags unreliable answers can be misread as certifying the answers it does not flag. Theorem~\ref{thm:centralizer} makes this failure mode explicit and computable. Errors in the joint centralizer of the deployed suite pass silently. A high ECS is not a correctness guarantee and should not be presented to users as one. More broadly, label-free checks of this kind can make automated figure reading safer to deploy by flagging answers that look consistent but are wrong, provided their false negatives are understood.
+
+\section*{Acknowledgments}
+An AI assistant was used in this work for writing and running code, including parts of the benchmark generator and the analysis and plotting scripts, for drafting the proofs, which were also checked by machine (Appendix~\ref{app:proof}), and for drafting, editing and auditing the text, the numbers and the descriptions of cited work. The authors directed this work, verified the proofs, methods and experimental results, take full responsibility for the paper's content, and are its sole authors.
+
+%================================================================
+\bibliography{rendeq2}
+
+\appendix
+
+\section{Proofs}
+\label{app:proof}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=1.8mm]}, scale=0.86, every node/.style={transform shape}]
+\node (a)  at (0.15,1.5)  {$a^\star$};
+\node (pa) at (3.05,1.5)  {$\varphi_g(a^\star)$};
+\node (ea) at (0.15,0.15) {$e(a^\star)$};
+\node (ep) at (3.05,0.15) {$e(\varphi_g(a^\star))$};
+\node (pe) at (3.05,-1.0) {$\varphi_g(e(a^\star))$};
+\draw[->] (a)  -- node[above,font=\scriptsize]{edit $\varphi_g$} (pa);
+\draw[->] (a)  -- node[left,font=\scriptsize]{misread $e$} (ea);
+\draw[->] (pa) -- node[right,font=\scriptsize]{misread $e$} (ep);
+\draw[->] (ea) -- node[sloped,below,font=\scriptsize]{predicted $\varphi_g$} (pe);
+\draw[<->,errred,thick] (ep) -- node[right,font=\scriptsize,errred]{$\rho_g$} (pe);
+\end{tikzpicture}
+\captionof{figure}{\textbf{A systematic misread is invisible exactly when this square closes.} Reading down then across applies the misread $e$ and then the predicted answer-transform. Reading across then down applies the edit and then the same misread. The residual $\rho_g$ is the gap between the two endpoints. It vanishes exactly when $e$ commutes with $\varphi_g$ at the true answer (Lemma~\ref{prop:commute}).}
+\label{fig:square}
+\end{figure}
+
+\textbf{Setup.} Let $D$ be chart data, $q$ a question, $a^\star(D,q)$ the ground-truth answer. An edit $g$ acts as $D\mapsto g(D)$ and induces $\varphi_g$ satisfying Eq.~\ref{eq:equiv}. A persistent error map $e$ gives $\hat a = e(a^\star)$ on the base and on the edited figure. For an error class $\mathcal{E}$ and tolerance $\tau\ge0$, $\Cent_\tau(\varphi)=\{e\in\mathcal{E}: d(e(\varphi(a^\star)),\varphi(e(a^\star)))\le\tau\}$. The centralizer $\Cent(\varphi)=\{e\in\mathcal{E}: e\circ\varphi=\varphi\circ e\}$ lies inside $\Cent_0(\varphi)$ at every $a^\star$.
+
+\paragraph{Lemma~\ref{prop:commute}.} Figure~\ref{fig:square} draws the condition.
+The base answer is $\hat y = e(a^\star)$. By persistence and Eq.~\ref{eq:equiv},
+$\hat y_g = e(a^\star(g(D),q)) = e(\varphi_g(a^\star))$, while the target is $\varphi_g(\hat y)=\varphi_g(e(a^\star))$. Hence $\rho_g = d\big(e(\varphi_g(a^\star)),\ \varphi_g(e(a^\star))\big)$, and since $d(x,y)=0$ exactly when $x=y$, $\rho_g=0$ iff the arguments are equal. $\square$
+
+\paragraph{Theorem~\ref{thm:centralizer}.}
+By Lemma~\ref{prop:commute}, $e$ produces no detectable residual on $g$ iff $e\in\Cent_\tau(\varphi_g)$. Producing none on every $g\in G$ is membership in the intersection. A larger suite intersects more sets, which can only shrink the result, and $\tau\le\tau'$ gives $\Cent_\tau\subseteq\Cent_{\tau'}$ for each edit. $\square$
+
+\paragraph{Corollary~\ref{cor:invnothing}.}
+$e\circ\mathrm{id}=\mathrm{id}\circ e$ for every $e$, so $d(e(\mathrm{id}(a^\star)),\mathrm{id}(e(a^\star)))=0\le\tau$ and $\Cent_\tau(\mathrm{id})=\mathcal{E}$. Intersecting with $\mathcal{E}$ changes nothing, so $\Und_\tau(G\cup\{\mathrm{id}\})=\Und_\tau(G)\cap\mathcal{E}=\Und_\tau(G)$. $\square$
+
+\paragraph{Theorem~\ref{thm:affine}.}
+Let $e(a)=\alpha a+\beta$. For $\varphi_c(a)=ca$,
+\begin{align*}
+&e(\varphi_c(a))-\varphi_c(e(a))\\
+&\quad= (\alpha ca+\beta)-(c\alpha a+c\beta) = \beta(1-c),
+\end{align*}
+which vanishes iff $\beta=0$ when $c\neq1$, independently of $a$. For $\psi_\delta(a)=a+\delta$,
+\begin{align*}
+&e(\psi_\delta(a))-\psi_\delta(e(a))\\
+&\quad= (\alpha a+\alpha\delta+\beta)-(\alpha a+\beta+\delta)\\
+&\quad= \delta(\alpha-1),
+\end{align*}
+which vanishes iff $\alpha=1$ when $\delta\neq0$, again independently of $a$. Imposing both gives $\alpha=1,\beta=0$, so $\Und_0(G)=\{\mathrm{id}\}$. The computation uses no inverse, so it also covers constant maps ($\alpha=0$). Because neither condition involves $a$, the conclusion holds at every $a^\star$. Single-edit incompleteness follows from the same two displays. With only $\varphi_c$ present, every purely multiplicative error $e(a)=\alpha a$ has $\beta=0$ and survives, for instance $e(a)=2a$. With only $\psi_\delta$, every purely additive error $e(a)=a+\beta$ has $\alpha=1$ and survives, for instance $e(a)=a+7$. $\square$
+
+\paragraph{Tolerance.} The residual is relative to the target $\varphi_g(\hat y)$, which is $c\hat y$ for scale and $\hat y+\delta$ for offset. Dividing the two displays by these targets gives relative residuals $|\beta||c-1|/(|c||\hat y|)$ and $|\delta||\alpha-1|/|\hat y+\delta|$. At tolerance $\tau$ the scale edit therefore exposes $\beta$ iff $|\beta|>\tau|c||\hat y|/|c-1|$, which is $2\tau|\hat y|$ at $c=2$. The offset edit exposes $\alpha$ iff $|\alpha-1|>\tau|\hat y+\delta|/|\delta|$. Evaluated at $\hat y=a^\star$ over the $300$ non-identity offset edits of data seeds $0$--$2$, this bound has quartiles $0.25$, $0.31$ and $0.38$ at $\tau=5\%$. An offset comparable to the plotted values would bring it toward $2\tau$. For a base answer above about $190$ the bound exceeds $1$, so on large log-axis values the fixed offset exposes almost nothing.
+
+\paragraph{Proposition~\ref{prop:perm}.}
+In $S_m$ a permutation commutes with the transposition $(A\,B)$ exactly when it preserves $\{A,B\}$ setwise and permutes the remaining $m-2$ labels arbitrarily, so $\Cent((A\,B))\cong\langle(A\,B)\rangle\times S_{m-2}$ has order $2(m{-}2)!$. In particular $(A\,B)$ lies in its own centralizer. A set of swaps can still be complete. A permutation that commutes with every swap in a chain $(A_1\,A_2),\dots,(A_{m-1}\,A_m)$ preserves each pair. It therefore fixes $A_2$, the one label that the first two pairs share, and then every other label in turn. For $m\ge3$ the chain leaves only the identity. $\square$
+
+\begin{corollary}[Design rule]
+\label{cor:design}
+A cyclic relabeling of all $m$ labels (an $m$-cycle) has a centralizer of $m$ elements. Among label errors that commute with the edit at every answer, and so pass unexposed on every instance, replacing a swap edit with it leaves $m$ instead of $2(m{-}2)!$ whenever $m\ge 5$. At $m=6$ this is $48$ down to $6$. The two coincide at $m=4$, and the swap is preferable at $m=3$.
+\end{corollary}
+
+\paragraph{Corollary~\ref{cor:design}.}
+An $m$-cycle has centralizer equal to the cyclic group it generates, of order $m$. Now compare $2(m{-}2)!$ with $m$. The two coincide at $m=4$. The transposition is smaller at $m=3$, where $2<3$. For every $m\ge5$ we have $2(m{-}2)!>m$. $\square$ The corollary concerns errors that must commute at every answer. On a single instance detection depends only on the true answer, and there the ranking reverses. With $a^\star$ in the swapped pair, a swap misses $(m{-}2)!$ of the permutations that make the answer wrong and an $m$-cycle misses $(m{-}1)!$, so at $m=6$ the swap misses $24$ of $600$ and the cycle $120$. The cycle is better only against an error that persists across instances with different true answers.
+
+\paragraph{Remark on composed edits.} Composed edits are weakly worse than separate ones.
+If $e$ commutes with $\varphi$ and with $\psi$ then $e(\varphi\psi)=(\varphi\psi)e$, so $\Cent(\varphi)\cap\Cent(\psi)\subseteq\Cent(\varphi\circ\psi)$. Every error that the composition can catch on some instance, one of the two separate edits can also catch, and together they can catch more. In $S_5$ the swap $(A\,B)$ and the $5$-cycle $(A\,B\,C\,D\,E)$ jointly leave only the identity undetectable, while their composition, a $4$-cycle, leaves four permutations undetectable. With a swap of two labels that are not adjacent in the cycle, the composition leaves six. Compose edits to save inference passes, never to gain coverage.
+
+\medskip
+\noindent\textit{These proofs were drafted with AI assistance. The algebra was checked by machine, the affine residuals symbolically and the permutation claims by exhaustive enumeration of $S_m$ for $m\le7$, and for all pairs of edits with $m\le5$ in the composition remark.}
+
+\section{Excluded questions}
+\label{app:pie}
+\paragraph{Pie value read-offs.} Pie charts in REND-EQUIV label each slice with its share, rounded to a whole percent. The value-read question asks what percentage or value a slice represents, and it is scored against the slice's raw data value, which the chart never shows. The models answer the printed percentage. On all three models, every wrong answer to these questions is a whole number that stays the same under the ${\times}2$ edit, which leaves the printed shares unchanged. These answers are therefore not misreadings of the chart. We exclude the $41$ such rows for the primary model and the $75$ for each of the other two. Before the template exclusion below, they made up $38\%$, $36\%$ and $40\%$ of IBEM, and ECS flagged all of them. Keeping them would then have raised ECS detection of IBEM at threshold $0.5$ from $23.3\%$ to $52.6\%$ on the primary model, and would have made ECS appear to catch about three times as much of IBEM as token logprob at a $5\%$ budget ($53.6\%$ against $18.6\%$). The exclusion lowered ECS's AUROC ($0.881$ to $0.869$, $0.872$ to $0.870$ and $0.853$ to $0.850$) and raised REA's ($0.788$ to $0.852$, $0.789$ to $0.849$ and $0.817$ to $0.873$).
+
+\paragraph{Ambiguous templates.} Four question templates, for extremum, comparison, arithmetic and trend questions, do not fix the quantity they score on some chart families. On grouped bars, ``Which category has the highest value?'' and ``Which is larger'' are scored on group totals summed over sub-series, and so are ``the mean (average) value across'' and ``the difference between'' groups. Only the value read-off says ``total''. Line comparisons are scored on each series' last point, and the log-axis trend question asks about a series named after the chart family, which does not exist. We mark an item ambiguous, from its data and question alone, when a plain alternative reading gives a different answer. For extremum and comparison questions the alternative is the tallest single bar or the larger series mean. Grouped-bar means and differences and the log-axis trend question are always ambiguous. Grouped-bar sums are kept, since summing all bars gives the sum of the totals. Over five seeds this marks $142$ items, namely $36$ extremum, $19$ comparison and $34$ arithmetic items on grouped bars, $13$ line comparisons and $40$ log-axis trend questions. Two further checks, on non-monotone line trends and on pie slices that print equal percentages, mark none.
+
+The models answer the alternative reading. On the primary model all $23$ wrong grouped-bar extremum answers name the tallest bar, and every wrong ambiguous comparison answer takes the alternative reading ($5$ on grouped bars, $3$ on lines). Qwen2.5-VL-3B and InternVL2-8B do the same ($32$ of $33$ and $29$ of $33$ on extremum questions, $11$ of $11$ and $8$ of $8$ on grouped-bar comparisons, $9$ of $9$ and $6$ of $6$ on line comparisons). Grouped-bar arithmetic is answered correctly on $0$--$2\%$ of items, and about a third of the wrong answers equal a value computed from single bars. These items made up $34$ of the primary model's $60$ invariance-blind errors and $26$ of the $28$ that no edit reached. Their answers also followed the swapped label, which made swaps look blind to label errors. Removing them raises every pooled AUROC on the primary model (ECS $0.869$ to $0.931$, REA $0.852$ to $0.911$, the combination $0.900$ to $0.965$) and reverses the swap result of Section~\ref{sec:experiments}. The new seeds of the pre-registered run contain grouped-bar means and differences, and Appendix~\ref{app:revision} reports that test both as registered and without them.
+
+\section{Coverage and calibration, with threshold cross-validation and an oracle bound}
+\label{app:e3}
+
+\paragraph{Per-seed values.} For Qwen2.5-VL-7B (three seeds), accuracy is $0.757$/$0.797$/$0.742$ and combined-signal AUROC is $0.959$/$0.972$/$0.965$ (sample SD $0.0067$). For Qwen2.5-VL-3B (five seeds), accuracy is $0.722$/$0.727$/$0.704$/$0.722$/$0.684$ and combined AUROC is $0.959$/$0.960$/$0.931$/$0.956$/$0.948$ (sample SD $0.0120$). For InternVL2-8B (five seeds), accuracy is $0.627$/$0.586$/$0.612$/$0.621$/$0.613$ and combined AUROC is $0.933$/$0.903$/$0.940$/$0.923$/$0.918$ (sample SD $0.0141$). The largest sample SD of accuracy is $0.028$.
+
+\paragraph{Baselines, methodological detail.} Self-consistency's agreement rate is the fraction of the eight samples ($T{=}0.7$) agreeing with the modal answer. Semantic entropy is the normalized entropy over clusters of the same eight samples. Numeric answers within $2\%$ of each other share a cluster, and so do identical labels. For short answers this replaces the entailment-based clustering of \citet{kuhn2023semantic}. Both are measured on data seed $0$ only. Self-consistency is a simplified relative of SelfCheckGPT \citep{manakul2023selfcheckgpt}. We report the former and do not run the latter separately. We also ran perturbation uncertainty in the style of VL-Uncertainty \citep{vluncertainty2024}, which perturbs rendering style and question wording together and pools the answers into one entropy score. Its $100$-instance probe on data seed $0$ held $10$ invariance-blind errors, all on items that Appendix~\ref{app:pie} excludes, so it no longer tests anything and we do not report it. As a control for the combination, REA combined with token logprob by the minimum of percentile ranks gives AUROC $0.935$, $0.941$ and $0.903$ on the three models. The same rank combination with ECS gives $0.963$, $0.950$ and $0.922$, and the difference excludes zero on the primary model ($+0.028$, 95\% CI $[0.011,0.046]$) and on InternVL2-8B ($+0.020$, $[0.006,0.034]$). REA with logprob costs $8$ passes, against $11$ for REA~$\wedge$~ECS.
+
+\paragraph{Ranking and calibration.} Risk--coverage AUC (RC-AUC) is the area under the error rate of the answers kept, plotted against the share kept, so lower is better. Combining moves it from $0.044$ to $0.037$ (change $-0.007$, 95\% CI $[-0.010,-0.004]$), and ECS alone gives $0.038$ ($-0.006$ against REA, $[-0.010,-0.002]$). In the high-confidence region ($\rea\ge0.75$, $n{=}524$), expected calibration error is $0.021$ $[0.010,0.036]$ for the combination against $0.034$ $[0.017,0.053]$ for invariance alone. Over all $779$ instances the two are $0.050$ $[0.039,0.069]$ and $0.036$ $[0.028,0.061]$. The two regions point in opposite directions and the intervals overlap, so we do not claim a calibration gain.
+
+\paragraph{Operating points.} The default flag of Section~\ref{sec:method}, any data-edit residual, catches $23$ of the primary model's $26$ invariance-blind errors ($88.5\%$) and $155$ of its $183$ wrong answers, while flagging $57$ of $596$ correct ones ($9.6\%$). On Qwen2.5-VL-3B it catches $93.3\%$ of IBEM at $11.9\%$ false positives, and on InternVL2-8B $71.4\%$ at $21.1\%$. Zoom alone catches $46.2\%$, $40.0\%$ and $19.6\%$ of IBEM at $6.7\%$, $8.3\%$ and $8.2\%$. The mean rule $\ecs<0.5$ catches $53.8\%$, $51.1\%$ and $23.2\%$ at $3.0\%$, $4.5\%$ and $7.8\%$. Cross-validating a threshold on ECS, training on data-seed $0$ and testing on seeds $1$ and $2$, selects the any-residual rule, any threshold between $2/3$ and $1$, over $0.5$ by the largest gap between IBEM detection and false-positive rate. On the test seeds this raises IBEM detection from $50.0\%$ to $100.0\%$ at a false-positive rate of $13.4\%$ against $3.0\%$. This rule counts zoom and the offset on differences too, and over all three seeds it reaches $92.3\%$ at $13.8\%$. Requiring every edit to fire reaches $15.4\%$ at $0.5\%$. An oracle that uses the labels to apply the any-residual rule to wrong answers and the all-residual rule to correct ones reaches the same $92.3\%$ with $0.5\%$ false positives. These figures differ from the matched-budget figures in Table~\ref{tab:e1}. There each signal uses its largest threshold within budget, set with correctness labels in the same way for every signal. The realized false-positive rates at the $5\%$ and $15\%$ budgets are $3.5\%$ and $13.8\%$ for ECS, $4.9\%$ and $14.9\%$ for token logprob, and $4.7\%$ and $11.2\%$ for REA~$\wedge$~ECS.
+
+\section{Real-figure pilot}
+\label{app:pilot}
+
+We ran a digitization-assisted pilot on ChartQA \citep{masry2022chartqa}. We extract the data table with a model that is disjoint from both evaluated models (Gemini~2.5~Flash, via OpenRouter), re-plot it in matplotlib, apply a $\times2$ scale edit, and query each evaluated model on both re-plots. ECS stays label-free, and ground truth enters only the offline scoring. The extraction model is disjoint from both evaluated models, so its errors are not theirs, although a chart that is hard to extract may also be hard to read. Extraction failures are recorded with their raw output. All three models were queried through OpenRouter at temperature $0$, with at most $256$ new tokens for answers and $512$ for tables. The scale pilot ran on August 2, 2026, and the additive pilot on September 16, 2026. OpenRouter serves the model version that is current at call time, so a later run may query different versions.
+
+Of the $N{=}300$ sampled ChartQA test-split instances, $70$ were categorical questions out of scope for a numeric $\times2$ edit. We excluded them rather than force them through a numeric prompt. Automatic extraction succeeded on $218/230$ in-scope instances ($94.8\%$). We score the $184$ whose correct answer doubles when every plotted value doubles. By question text alone, we leave out $12$ counts of chart elements, $7$ ratios, $13$ questions answered by a year, $1$ sum over the items above a threshold and $1$ question that does not say what it computes. On a year, the $5\%$ relative tolerance would also accept answers that are years off. Table~\ref{tab:pilot} counts the answers that parse, and ECS needs both the base and the edited answer. We ran it on 2026-08-02 via OpenRouter, where GPT-4o and Claude Sonnet~4 resolve to whatever provider snapshot was current at call time.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} ($n$) & \textbf{ECS-inconsistent} ($n$) \\
+\midrule
+GPT-4o          & $61.1\%$ ($175$) & $39.9\%$ ($173$) \\
+Claude Sonnet~4 & $78.5\%$ ($181$) & $11.9\%$ ($176$) \\
+\bottomrule
+\end{tabular}
+\captionof{table}{ChartQA re-plot pilot with a ${\times}2$ scale edit, on the $184$ questions whose correct answer doubles with the data. Accuracy on the re-plotted chart, and the share of base and edited answer pairs that ECS flags. Section~\ref{sec:experiments} gives how often flagged and unflagged answers are wrong.}
+\label{tab:pilot}
+\end{table}
+
+\noindent Scoring all $218$ questions instead raises the inconsistency rates to $47.5\%$ and $22.0\%$, because ECS flags most correct answers to the left-out questions, whose correct answers do not double.
+
+\paragraph{Additive edit and correctness prediction.} We re-ran the pilot with an additive edit. We fix $\delta$ before querying at $10\%$ of the chart's mean extracted value, since ChartQA values span several orders of magnitude. We exclude $15$ difference-style questions, for which a uniform shift cancels. Extraction succeeds on $203$ of $215$ in-scope charts ($94.4\%$). We score the $159$ questions whose correct answer shifts by exactly $\delta$. Besides counts, ratios and years, this leaves out sums, which shift by a multiple of $\delta$, and five differences that the keyword filter missed. The ECS-inconsistency rates are $49.4\%$ (GPT-4o, $n{=}154$) and $9.6\%$ (Claude Sonnet~4, $n{=}156$), not significantly different from the scale edit on the $149$ and $153$ charts scored in both runs (exact McNemar $p=0.10$ and $0.63$). As correctness predictors, single-edit ECS reaches AUROC $0.632$ (scale) and $0.630$ (offset) for GPT-4o, against $0.604$ and $0.537$ for its token logprob, and $0.530$ and $0.526$ for Claude Sonnet~4, whose API returns no logprobs. Both pilots query re-plots, never the original image. ChartQA is public, so the API models may have seen its questions, which could make some base answers independent of the chart. REND-EQUIV is generated fresh and has no such exposure.
+
+\section{Per-family breakdown}
+\label{app:family}
+
+Detection differs between models, and the differences track the types of their errors. On InternVL2-8B, the swap fires on $82.1\%$ of the invariance-blind errors it applies to ($23/28$), against $1$ of $2$ and $8$ of $9$ on the other two models. Of the $23$, $16$ answer comparison questions, and on those the model keeps its label after the swap in every case, an error outside the permutation class (Appendix~\ref{app:revision}).
+
+\begin{table}[h]
+\centering
+\begin{threeparttable}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{@{}l r S[table-format=3.1] S[table-format=2.1] c S[table-format=1.3]@{}}
+\toprule
+\textbf{Family} & \textbf{N} & {\textbf{Acc.}\,\%} & {\textbf{IBEM}\,\%} & \textbf{Flagged} & {\textbf{AUROC}}\\
+\midrule
+Log-axis    & 124 & 57.3 & 14.5 & 16/18 & 0.959\\
+Stacked bar & 150 & 71.3 & 3.3  & 5/5   & 0.927\\
+Bar         & 150 & 77.3 & 1.3  & 1/2   & 0.950\\
+Grouped bar & 101 & 66.3 & 1.0  & 1/1   & 0.996\\
+Line        & 145 & 86.9 & 0.0  & {---} & 0.990\\
+Pie         & 109 & 100.0 & 0.0  & {---} & {---}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[] Three seeds pooled. Flagged counts IBEM caught by the default flag. AUROC is for $\min(\rea,\ecs)$, undefined for pie, where every answer is correct.
+\end{tablenotes}
+\end{threeparttable}
+\captionof{table}{Per-family breakdown for Qwen2.5-VL-7B after the exclusions. Log-axis charts hold $18$ of the $26$ invariance-blind errors, and the default flag catches $16$ of them.}
+\label{tab:family}
+\end{table}
+
+Table~\ref{tab:family} breaks the primary model down by chart family. Log-axis charts carry most of the IBEM mass ($14.5\%$ of their instances), mostly numeric read-offs and sums ($16$ of $18$), and the default flag catches $16$ of the $18$. After the exclusions grouped bars hold a single invariance-blind error.
+
+\section{Additional analyses}
+\label{app:revision}
+
+\paragraph{Worked example.} Figure~\ref{fig:pipeline} follows one instance, chosen for illustration, through ECS. Instance \texttt{log\_axis\_\allowbreak value\_read\_\allowbreak 728291704} (Qwen2.5-VL-7B, data seed 1) asks ``What is the value of `Delta'?''. The correct answer is $12$, and the bar sits near the bottom of a logarithmic axis. The model answers $10$ on all eight renderings ($\rea=1.0$). Under the ${\times}2$ scale edit the target is $\varphi_g(10)=20$, but the model answers $50$. Under the $+10$ offset edit the target is also $20$, and the model again answers $50$. Under zoom it answers $10$, which is consistent. ECS $=1/3$, and both data edits show a residual, so the instance is flagged. Every target is computed from the model's own base answer, never from the correct one. This error fits no single affine map, since the model snaps to gridline values, so the example shows ECS working outside the class that Theorem~\ref{thm:affine} covers.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_teaser_pipeline.pdf}
+\captionof{figure}{\textbf{ECS on the worked example.} Qwen2.5-VL-7B answers $10$ for the bar `Delta', worth $12$. All eight renderings give $10$, so REA is $1.0$. The scale and offset edits expect $20$ but receive $50$, and only the zoom control is consistent. ECS is $1/3$ and the answer is flagged. No step uses the correct answer.}
+\label{fig:pipeline}
+\end{figure*}
+
+\paragraph{A newer API model.} Claude Sonnet~5 on data seed~0 ($N{=}300$, $298$ parseable, $261$ after the exclusions), with equivariance edits only, so REA and IBEM are unavailable. It was queried through OpenRouter at temperature $0$ with at most $400$ new tokens. Base accuracy is $89.3\%$ ($233/261$). Table~\ref{tab:sonnet} gives flag rates on wrong and on correct base answers.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Edit} & \textbf{Wrong} & \textbf{Correct}\\
+\midrule
+Identity (zoom) & $23/28$ & $6/233$\\
+Offset, difference & $3/7$ & $1/4$\\
+Swap (permutation) & $0/2$ & $1/131$\\
+Delete-max & $0/2$ & $1/53$\\
+Offset (additive) & $11/18$ & $6/86$\\
+Scale (multiplicative) & $20/24$ & $7/91$\\
+\midrule
+Any data edit & $22/27$ & $15/222$\\
+Any edit & $24/28$ & $21/233$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Claude Sonnet~5 on data seed~0, equivariance edits only. Each cell counts flagged answers among the wrong or correct base answers that the edit applies to. An edited answer that does not parse is left out of that edit's counts, so the rows differ slightly in their totals. Most of the detection comes from the identity edit.}
+\label{tab:sonnet}
+\end{table}
+
+\noindent The numeric edits fire on $61$--$83\%$ of wrong answers at $7$--$8\%$ of correct ones, and swaps and delete-max apply to only $2$ wrong answers each. Without an IBEM gate, however, the identity edit alone catches $23$ of the $28$ wrong answers at $6$ false flags in $233$. The data edits catch $22$ of $27$ at $15$ false flags in $222$, so on this model they add little to re-rendering. Many of this model's errors are not style-invariant, and Corollary~\ref{cor:invnothing} concerns style-invariant errors only.
+
+\paragraph{Leave-one-edit-out and aggregation rules.} We use Qwen2.5-VL-7B ($N{=}779$, IBEM $n{=}26$) and report IBEM detection / false-positive rate. Under the mean rule at $0.5$ the full suite gives $53.8\%$ / $3.0\%$. Without delete-max it gives $53.8$ / $2.9$, without offset $38.5$ / $1.7$, without scale $26.9$ / $2.0$, without swap $50.0$ / $2.9$, and without zoom $23.1$ / $1.2$. Dropping scale costs the most among the data edits. Dropping zoom costs as much, because under the mean rule a zoom residual can push an instance below $0.5$. The default flag, any data-edit residual, gives $88.5$ / $9.6$. Flagging when any edit fires, zoom included, gives $92.3$ / $13.8$, and flagging only when every edit fires gives $15.4$ / $0.5$. These are points along one curve, not a dominant rule.
+
+\paragraph{Difficulty restriction.} Some edits make the edited instance measurably easier (Section~\ref{sec:benchmark}). We restrict IBEM to instances whose edited answer is also wrong. This removes the pathway in which a flag reflects an easier edited question answered correctly. The detections become zoom $12/26\to11/25$, swap $1/2\to0/1$, delete-max $0/2\to0/0$, offset $8/19\to7/17$ and scale $20/24\to19/23$. Counted over edit applications, numeric against non-numeric detection moves from $28/43$ against $13/28$ to $26/40$ against $11/26$, so the numeric rate is unchanged. This rules out that one pathway only.
+
+\paragraph{Persistence of the error map.} For each wrong numeric base answer with both numeric edits, outside difference questions, we fit $(\alpha,\beta)$ from the base and scale-edited answers using $a^\star$, and then predict the offset-edited answer. Table~\ref{tab:persist} shows how many errors fit.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{Fit}, $5\%$ & \textbf{Fit}, $10\%$ & \textbf{Constant}\\
+\midrule
+Qwen2.5-VL-7B & $56/147$ & $96/147$ & $11$\\
+Qwen2.5-VL-3B & $103/264$ & $156/264$ & $21$\\
+InternVL2-8B & $105/328$ & $156/328$ & $24$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Wrong numeric answers that one affine map fits on the base figure and both numeric edits, at $5\%$ and $10\%$ tolerance. Difference questions and the excluded items are left out. One map fits $32$--$65\%$ of them.}
+\label{tab:persist}
+\end{table}
+
+\noindent ``Constant'' counts errors unchanged under both edits (the $\alpha{=}0$ case). The offset of $10$ is small relative to many values, so the test is lenient at $5\%$ tolerance and may overstate the affine share. Solving the same equations for $a^\star$ without labels recovers the correct answer for only $5$ of $129$ flagged wrong answers on the primary model, so the fit is too loose to support label-free repair.
+
+\paragraph{Pre-registered follow-up runs.} We fixed the hypotheses, tests and decision rules for four open-weight runs before collecting their data, and we report every test. The pre-registration document and its analysis script are part of the released artifact. The runs used A100 GPUs in bf16 with the paper's prompts and parser, in under $3$ GPU-hours of inference. \emph{More data for numeric against identity edits.} We generated $24$ new data seeds with the unchanged generator, kept the $2{,}683$ value read-off and arithmetic questions other than pie value read-offs, and ran the full pipeline on the primary model. As registered, among the $276$ invariance-blind errors numeric edits fire more often than zoom on $154$ and less often on $56$, with $66$ ties (one-sided sign test $p=4.6\times10^{-12}$). Without the grouped-bar means and differences of Appendix~\ref{app:pie}, a deviation decided after the run, the counts are $136$ and $53$ among $252$ errors ($p=6.7\times10^{-10}$). There scale beats zoom by $118$ to $24$, while the fixed offset does not differ significantly from zoom ($54$ to $40$, $p=0.18$). Over all $1368$ wrong numeric answers of these seeds, numeric edits and zoom fire about equally often ($423$ and $431$ instances, $p=0.81$). \emph{A larger offset.} On the original seeds scale fires without the offset more often than the reverse on both Qwen models (Section~\ref{sec:experiments}). Theorem~\ref{thm:affine} predicts no ordering at zero tolerance, and the margin argument a weaker fixed offset at $5\%$. We therefore set the offset to the mean plotted value of each chart. Re-run base answers match the original ones on every instance. On the primary model the larger offset fires on $17$ of the $19$ invariance-blind numeric errors, against $8$ for the fixed offset and $11$ for zoom ($p=0.012$ and $0.07$). It also flags $31$ of $153$ correct answers, against $18$ ($p=0.029$), so ECS's AUROC barely moves ($0.929$ against $0.931$). Qwen2.5-VL-3B shows the same pattern ($25$, $15$ and $16$ of $31$). On InternVL2-8B the larger offset beats zoom but not, significantly, the fixed offset ($14$, $9$ and $6$ of $22$). \emph{Text cross-check.} The model answered each question over the chart's data as a table. Its table answers are correct on $81.4\%$ and $71.2\%$ of questions. Flagging disagreement with the chart answer gives within-type AUROC $0.778$ against $0.828$ for ECS on the primary model (difference $-0.050$, $[-0.161,0.092]$) and $0.758$ against $0.878$ on Qwen2.5-VL-3B ($-0.120$, $[-0.176,-0.067]$). As a partner for REA it is worse than ECS on both models ($-0.041$ and $-0.064$, both excluding zero). On the primary model it flags $24$ of the $26$ invariance-blind errors at a $12.8\%$ false-positive rate, as many as ECS. \emph{Answer-only token scores.} We re-scored each base answer over its value tokens alone. On Qwen2.5-VL-7B the re-scoring did not reproduce the stored log-probabilities within our pre-set tolerance (median gap $0.019$ against $0.01$), so we do not use it. On Qwen2.5-VL-3B it did, and the answer-only mean log-probability is below ECS within type ($-0.046$, $[-0.079,-0.004]$). Answer-token entropy, a secondary score, is within noise of ECS there ($-0.018$, $[-0.052,0.016]$).
+
+\paragraph{Checks for alternative explanations.} All use existing outputs, with paired instance-level bootstrap intervals, and the numbers are given for the primary model, Qwen2.5-VL-3B and InternVL2-8B in that order. \emph{Question type.} A score that knows each question type's accuracy, which uses labels, reaches AUROC $0.886$, $0.859$ and $0.822$. Averaged within question types, the AUROCs of REA, ECS, token logprob and REA $\wedge$ ECS are $0.878$, $0.828$, $0.811$ and $0.931$ on the primary model, $0.849$, $0.878$, $0.833$ and $0.922$ on Qwen2.5-VL-3B, and $0.847$, $0.811$, $0.739$ and $0.889$ on InternVL2-8B. The combination's gain over REA stays clear of zero ($[0.020,0.115]$, $[0.033,0.122]$, $[0.019,0.067]$), and ECS against REA does not ($-0.050$, $+0.029$, $-0.037$). Against token logprob ECS differs by $+0.017$, $+0.046$ and $+0.072$, and the last two intervals, $[0.001,0.081]$ and $[0.035,0.112]$, exclude zero. By type, ECS reaches $0.91$, $0.90$ and $0.83$ on value read-offs. \emph{More re-rendering.} Adding the zoom answer to REA as one more restyling gives $0.920$, $0.904$ and $0.889$. REA $\wedge$ ECS without zoom gives $0.960$, $0.947$ and $0.893$, against $0.911$, $0.909$ and $0.905$ for REA. Zoom's extra contribution is $+0.005$, $+0.004$ and $+0.029$, the last with interval $[0.019,0.041]$. \emph{Equal cost.} REA from three restylings costs four passes, as ECS does, and scores $0.874$, $0.869$ and $0.862$ against $0.931$, $0.921$ and $0.872$ for ECS, a difference that excludes zero on the two Qwen models. \emph{Combination rule.} The minimum was not tuned. The mean of REA and ECS scores higher, at $0.969$, $0.959$ and $0.936$. \emph{All errors.} At a $15\%$ budget, REA $\wedge$ ECS catches $90.7\%$, $89.7\%$ and $82.7\%$ of all wrong answers. That is the most of any signal on the two further models, while on the primary model ECS alone catches more ($92.3\%$). \emph{Label definition.} With correctness at $2\%$ or $10\%$ tolerance instead of $5\%$, the combination's gain over REA stays between $+0.013$ and $+0.062$ with every interval excluding zero. \emph{Answer format.} Some answers begin with \texttt{Answer:} and some do not, which shifts mean logprob. Ranking logprob within each format gives AUROC $0.801$, $0.904$ and $0.856$, against $0.861$, $0.907$ and $0.853$ as reported, so the format does not handicap that baseline.
+
+\paragraph{Residual tolerance.} We re-scored every edit at residual tolerances of $2\%$ and $10\%$, keeping correctness and REA at $5\%$ so that IBEM does not change. At $5\%$ the re-scoring reproduces every published residual. The $5\%$ value is the paper's original choice and matches the correctness rule. Combined AUROC at $2$, $5$ and $10\%$ is $0.948$, $0.965$ and $0.956$ on the primary model, $0.929$, $0.951$ and $0.948$ on Qwen2.5-VL-3B, and $0.916$, $0.922$ and $0.919$ on InternVL2-8B, above REA at every tolerance. ECS alone scores highest at $5\%$ on all three models. A $2\%$ tolerance mostly adds noise. On the primary model the offset edit then fires on $56$ of $153$ correct answers, against $18$ at $5\%$. Before the sweep we stated that a margin effect (Section~\ref{sec:theory}) would widen the offset edit's lead over zoom as the tolerance falls. It does not. On the same numeric errors, offset-only against zoom-only residuals are $1$ vs $5$, $2$ vs $5$ and $1$ vs $9$ on the primary model at $2$, $5$ and $10\%$, $7$ vs $8$, $7$ vs $8$ and $6$ vs $9$ on Qwen2.5-VL-3B, and $6$ vs $1$, $5$ vs $2$ and $3$ vs $0$ on InternVL2-8B. The direct test with a larger offset (above) does support the margin effect. Changing the tolerance also changes the zoom and scale residuals, so the sweep is the weaker test. The persistence share depends on its own fit tolerance, at $21\%$, $38\%$ and $65\%$ for $2$, $5$ and $10\%$.
+
+\paragraph{Errors outside the affine class.} Of the $147$ wrong numeric answers in the persistence test, $51$ fit no single affine map even at $10\%$ tolerance. They comprise $35$ read-offs and $16$ sums or means, and $17$ of them are on log axes. Only $2$ of the $51$ are invariance-blind, against $17$ of the $96$ that fit, so restyling already catches most of them. Some edit shows a residual on $50$ of the $51$. We sorted them by rules fixed in advance. A planned first category, reading another plotted item, turned out to be at chance level (below), so it assigns no errors. On $15$ the model answers at least one edited chart correctly, so the error did not persist. Under exactly one numeric edit, $12$ more keep the base answer. The other $24$ move under both edits but not along one line. Wrong read-offs match another plotted quantity, such as a neighboring item or a single segment, in $9$ of $35$ cases. Matching against unrelated charts of the same family gives $8.9$, so reading the wrong item does not explain them. Of the $51$ answers to the $17$ log-axis errors (base and both edits), $32$ have one significant digit, such as $20$, $50$ or $100$, and no true answer does. The model snaps to gridline values, a rounding map rather than an affine one. Log-axis errors that fit an affine map snap as well ($44$ of their $81$ answers). Each example below is the first of its group. A sum of four bars worth $235.5$ is read as $210$, while its doubled and shifted versions are read correctly ($450$ for $471$, $280$ for $275.5$). A grouped sum worth $164$ is read as $130$, then as $250$ after doubling (true $328$) and again as $130$ after the shift (true $204$). A log-axis bar worth $55.6$ is read as $20$, then $100$ after doubling and $50$ after the shift.
+
+\paragraph{What the swap catches.} Proposition~\ref{prop:perm} lets a persistent permutation error escape the swap when the wrong label is the other one of the swapped pair. On comparison questions every wrong answer is, and among invariance-blind extremum errors $2$ of $2$, $4$ of $4$ and $4$ of $10$ name the runner-up. The swap nonetheless fires on $1$ of $2$, $8$ of $9$ and $23$ of $28$ invariance-blind label errors. In $1$, $8$ and $17$ of these the model keeps its label after the two labels are exchanged. Such a constant answer is not a permutation, and the swap exposes it because the answer-transform moves the label. On InternVL2-8B, $16$ of its $18$ invariance-blind comparison errors are of this kind. In the first, a comparison of Central and West, where West is larger, is answered Central in seven of the eight renderings and again after the two labels are swapped. Before the exclusions of Appendix~\ref{app:pie}, answers to ambiguous extremum questions followed the swapped label instead, which is why the swap then looked blind. Appendix~\ref{app:family} breaks the detections down by model and chart family.
+
+\paragraph{Hand-inspection protocol.} The $200$ wrong answers, a fixed split of $80$, $70$ and $50$ from the three models, were drawn at random from all base-wrong instances, without reference to REA. Dropping the $26$ pie value-read cases and the $34$ cases on ambiguous templates leaves $140$ ($54$, $47$ and $39$). A purpose-built page showed one of the authors the base chart, every edited chart, the question, the correct answer, the base answer and each edited answer, together with a badge naming the question type and chart family. The author assigned affine, permutation or other. Numeric answers can only be misread as numbers and categorical answers only as other labels, so the affine/permutation split follows the answer type exactly. The labels therefore carry no information beyond the answer type. Whether errors fit the error model is tested by the persistence analysis instead (Section~\ref{sec:experiments}). Within classes, $8$ of $120$ numeric cases are constant answers, and $10$ of $20$ categorical cases with a swap edit keep the same wrong label under the swap. Zoom fires on $79$ of the $120$ numeric and $9$ of the $20$ categorical cases. No external annotator was used.
+
+\section{Cyclic relabeling probe}
+\label{app:cyclic}
+We tested the conclusion of Corollary~\ref{cor:design} on a matched sample of $150$ synthetic $m{=}6$ instances, with the same base chart and data and both edits applied to each. Cyclic relabeling flags $66$ instances against $8$ for the swap. However, it flags $61/136$ correct answers against $5/14$ wrong ones, while the swap flags $5/136$ and $3/14$. On this sample the relabeled figure is harder for the model rather than more diagnostic. The corollary concerns errors that persist across instances, and on a single instance a cycle misses more permutations than a swap (Appendix~\ref{app:proof}). Turning it into a detection gain needs such errors and relabeled figures that are no harder than the base.
+
+\section{Connection to classifier metamorphic testing}
+\label{app:mt}
+The two algebraic families we use also appear in the classical metamorphic-relation suite for supervised classifiers, where their ordering changes with the classifier. For $k$-nearest neighbours, permutation of class labels kills $15$ of $21$ mutants and consistency under affine transformation kills none, although the two were run with $k{=}1$ and $k{=}3$. For Naive Bayes, the affine relation kills $18$ of $22$ and label permutation $17$ \citep{xie2011mrclassifiers}. The theory explains less of this than it might seem. In that suite the affine relation is an invariance, since the predicted label should not change, while the label permutation is an equivariance. By Corollary~\ref{cor:invnothing} an invariance relation cannot expose a fault that acts as a fixed map on the output. Every mutant that the affine relation kills must therefore change with the input transformation, which places it outside the error model of Section~\ref{sec:theory}. For faults inside that model the label permutation does at least as well, because the identity's centralizer contains every other. Two relations can change order across fault populations only when their centralizers do not nest, as for a swap and a cycle (Appendix~\ref{app:proof}).
+
+\section{Implementation details}
+\label{app:impl}
+\paragraph{Charts and questions.} REND-EQUIV has six chart families (bar, grouped bar, stacked bar, line, pie and log-axis) and five question types. Each chart has $3$--$5$ items, groups or series. Grouped and stacked bars have $2$ or $3$ sub-series, and a line chart has $5$--$8$ points per series. Values are given to $0$ or $1$ decimal, and about a quarter of the charts contain a planted near-tie. The eight renderings of a chart vary the palette, theme, gridlines, aspect ratio, font size, tick density, legend position, resolution, bar orientation and axis origin, plus family-specific options such as stack order, pie start angle and line style. On grouped and stacked bars, a value read-off asks for a group's total. Each data seed is generated independently, not as a relabeled re-run of the same charts, and seeds share no instance identifiers. Table~\ref{tab:impl} lists the edits each question type receives, and Appendix~\ref{app:pie} lists the templates whose wording does not fix the scored quantity. Across the five seeds, before the exclusions, $997$ instances have three edits, $387$ have two and $116$ have one.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.55cm}@{}}
+\toprule
+\textbf{Question type} & \textbf{Example} & \textbf{Edits}\\
+\midrule
+Value read & What is the value of ``Kilo''? & scale, offset, zoom\\
+Arithmetic & What is the sum of the values across ``India'', ``Charlie''? & scale, offset, zoom\\
+Extremum & Which category has the highest value? & delete-max, swap, zoom\\
+Comparison & Which is larger, ``Foxtrot'' or ``Juliet''? & swap, zoom\\
+Trend sign & Is the series ``Central'' increasing or decreasing from left to right? & zoom\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Edits per question type. Arithmetic questions ask for a sum, a mean or a difference. Examples are lightly paraphrased.}
+\label{tab:impl}
+\end{table}
+
+\paragraph{Answer-transforms.} Scale gives $\varphi_g(a)=2a$ for every numeric question. Offset gives $a+n\Delta$ for a read-off or a mean and $a+kn\Delta$ for a sum of $k$ items, where $n$ is the number of sub-series in a grouped or stacked bar ($n=1$ otherwise). It gives $a$ itself for a difference. Delete-max removes the largest item and maps every answer to the runner-up. The swap exchanges the two compared labels in a comparison question and the two largest items in an extremum question. It maps each of the two labels to the other and leaves other labels unchanged. Zoom is the identity. To check every transform, we regenerated each seed's data from its random seed without rendering. The regenerated instances match the released ones. We then recomputed the answer on every edited chart with the question's program. All $2{,}381$ non-identity edits match their stored transform.
+
+\paragraph{Prompts, parsing and scoring.} Each prompt shows the chart and the question and asks for exactly one line \texttt{Answer: <number>}. Label questions ask for \texttt{<label>} instead, and trend questions for \emph{increasing} or \emph{decreasing}. The models are the Hugging Face releases Qwen2.5-VL-7B-Instruct, Qwen2.5-VL-3B-Instruct and InternVL2-8B. Decoding is greedy with at most $64$ new tokens. We read the last line that contains \texttt{Answer:}, or else a reply of a single line, and remove thousands separators from numbers. Any other output is unparseable. This happens on no answer of the primary model and on at most $0.5\%$ of the answers of the other two. An unparseable base answer counts as wrong and leaves ECS undefined. Token logprob is the mean log-probability of the generated tokens of the base answer.
+
+\paragraph{Statistics.} Intervals for proportions are exact Clopper--Pearson intervals. Intervals for AUROC, RC-AUC, calibration error and their paired differences are percentile bootstraps over instances, with $1000$ or $2000$ resamples and a fixed seed. Paired comparisons use exact sign tests and exact McNemar tests on shared instances, and unpaired rates use Fisher's exact test. Tests are two-sided except the pre-registered one, which is one-sided as registered.
+
+\paragraph{Software and hardware.} Open-weight inference used Python $3.10$, PyTorch $2.6.0$ with CUDA $12.4$, and Hugging Face transformers $4.49$ or later, on single A100 GPUs, with InternVL2-8B at revision \texttt{6fb9ad69}. The analyses run on a CPU, and the released environment file lists the package versions that reproduce every stored output.
+
+\section{Result figures}
+\label{app:figs}
+Figures~\ref{fig:bars}, \ref{fig:pr} and~\ref{fig:prf} plot the main comparisons. They pool each model's data seeds and exclude the questions of Appendix~\ref{app:pie}, as Table~\ref{tab:e1} and its notes do, and their AUROC and detection values match the table. Each method keeps one color in every figure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_signal_bars_nopie.pdf}
+\captionof{figure}{\textbf{Signals compared on all three models.} Left, correctness AUROC, where $0.5$ is chance. Right, the share of invariance-blind errors caught when false positives on correct answers are held to at most $15\%$ (the FPR budget), with each bar labeled by that share and the false-positive rate it reaches. REA catches none of them by construction. ECS takes only five values, so its false-positive rate can stop well below the budget ($6.0\%$ on Qwen2.5-VL-3B). Whiskers are $95\%$ intervals for each bar (bootstrap for AUROC, exact binomial for detection), not for paired differences. Combining ECS with REA gives the highest AUROC of the four signals on every model, and ECS alone is at least on par with token logprob.}
+\label{fig:bars}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pr_curves_nopie.pdf}
+\captionof{figure}{\textbf{Precision and recall for flagging wrong answers.} Each panel is one model, and each curve sweeps one signal's threshold. Dots mark the five operating points of ECS. Each stretch of recall is drawn at the precision of the operating point that reaches it, so the area under a curve is its average precision (AP). The gray line is the error rate, which a random flag would reach. Combining REA and ECS gives the highest AP on every model. Among the three single signals ECS ranks first on Qwen2.5-VL-7B, second on Qwen2.5-VL-3B and third on InternVL2-8B.}
+\label{fig:pr}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_threshold_prf_nopie.pdf}
+\captionof{figure}{\textbf{Precision, recall and F1 for flagging wrong answers as the threshold varies.} An answer is flagged when its score is below $t$. Blue lines are ECS and gray dashed lines are REA, and marker shape and shade mark the model. ECS changes only at its levels $1/3$, $1/2$ and $2/3$. At $t=0.5$ it reaches $83.4$--$87.8\%$ precision and $61.6$--$71.0\%$ recall, and at $t=0.70$, which flags any residual, $67.3$--$69.4\%$ precision and $90.2$--$93.2\%$ recall. The default flag of Section~\ref{sec:method} is not a threshold on this score. It ignores zoom and reaches $71.9$--$74.5\%$ precision and $84.7$--$85.9\%$ recall.}
+\label{fig:prf}
+\end{figure*}
+
+
+\end{document}

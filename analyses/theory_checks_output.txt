@@ -1,0 +1,25 @@
+1. centralizer sizes
+  m=3: |C(swap)|=2 pred 2  |C(cycle)|=3 pred 3  |C(const_r)|=2 pred 2  swap in own C: True
+  m=4: |C(swap)|=4 pred 4  |C(cycle)|=4 pred 4  |C(const_r)|=6 pred 6  swap in own C: True
+  m=5: |C(swap)|=12 pred 12  |C(cycle)|=5 pred 5  |C(const_r)|=24 pred 24  swap in own C: True
+  m=6: |C(swap)|=48 pred 48  |C(cycle)|=6 pred 6  |C(const_r)|=120 pred 120  swap in own C: True
+  m=7: |C(swap)|=240 pred 240  |C(cycle)|=7 pred 7  |C(const_r)|=720 pred 720  swap in own C: True
+2. swap suites
+  m=3: {(01),(12)} leaves 1 (pred 1); chain of 2 swaps leaves 1
+  m=4: {(01),(12)} leaves 1 (pred 1); chain of 3 swaps leaves 1
+  m=5: {(01),(12)} leaves 2 (pred 2); chain of 4 swaps leaves 1
+  m=6: {(01),(12)} leaves 6 (pred 6); chain of 5 swaps leaves 1
+  m=7: {(01),(12)} leaves 24 (pred 24); chain of 6 swaps leaves 1
+3. composition remark (exhaustive over all pairs, m<=5)
+  m=3: violations of C(f) cap C(g) <= C(f o g): 0
+  m=4: violations of C(f) cap C(g) <= C(f o g): 0
+  m=5: violations of C(f) cap C(g) <= C(f o g): 0
+  S_5 swap+5-cycle jointly: 1 | composition: 4
+4. affine residuals
+  scale residual: -beta*(c - 1) | offset residual: delta*(alpha - 1)
+  joint solution: [{alpha: 1, beta: 0}] (c!=1, delta!=0)
+  scale: rel = |beta||c-1| / (|c||yhat|); c=2 -> detect iff |beta| > 2 tau |yhat|
+  offset: rel = |delta||alpha-1| / |yhat+delta| -> detect iff |alpha-1| > tau|yhat+delta|/|delta|
+    yhat=20: scale needs |beta|>2.0; offset(delta=10) needs |alpha-1|>0.15
+    yhat=50: scale needs |beta|>5.0; offset(delta=10) needs |alpha-1|>0.30
+    yhat=100: scale needs |beta|>10.0; offset(delta=10) needs |alpha-1|>0.55

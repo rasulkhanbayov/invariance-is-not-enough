@@ -1,0 +1,38 @@
+{
+  "run_timestamp_utc": "2026-08-02T15:03:27.334664Z",
+  "extraction_model": "google/gemini-2.5-flash",
+  "evaluated_models": {
+    "gpt-4o": "openai/gpt-4o",
+    "claude-sonnet-4": "anthropic/claude-sonnet-4"
+  },
+  "scale_c": 2.0,
+  "n_sampled": 300,
+  "seed": 0,
+  "snapshot_note": "full-scale pilot run 2026-08-02",
+  "n_sampled_total": 300,
+  "n_skipped_categorical": 70,
+  "n_in_scope_numeric": 230,
+  "n_extraction_ok": 218,
+  "n_extraction_failed": 12,
+  "extraction_success_rate": 0.9478260869565217,
+  "gpt-4o": {
+    "n": 218,
+    "accuracy": 0.6127450980392157,
+    "n_accuracy_scored": 204,
+    "ecs_inconsistent_rate": 0.475,
+    "n_ecs_scored": 200
+  },
+  "claude-sonnet-4": {
+    "n": 218,
+    "accuracy": 0.7666666666666667,
+    "n_accuracy_scored": 210,
+    "ecs_inconsistent_rate": 0.22,
+    "n_ecs_scored": 200
+  },
+  "dropped_population": {
+    "n_dropped": 12,
+    "n_dropped_with_parseable_gt": 12,
+    "note": "Dropped instances never reached the evaluated models (extraction failed upstream), so no base/edit answers or accuracy exist for them. This block exists so the drop is reported honestly rather than silently, per B5(ii); it is not a bound on their accuracy."
+  },
+  "known_scope_caveat": "The x2 scale edit's phi_g = 2*base_answer assumes the ChartQA question asks for a value read-off or a value-scale aggregate (sum/mean of plotted values), matching edit_scale()'s own restriction in rendeq_edits.py to q.answer_type=='numeric' AND qtype in ('value_read','arithmetic'). ChartQA's free-form questions are not pre-labeled by this scheme, and some numeric questions ask for a COUNT of items or a derived quantity (e.g. 'how many countries have the same value', 'what is the product of the two smallest values') whose correct answer does NOT scale by 2x when every plotted value is doubled. This driver does not filter those out (that would require a further NL question-type classifier, out of scope for this pilot fix), so a correct-but-ECS-inconsistent row on such a question is EXPECTED behavior, not a detected error -- report this caveat alongside any ECS-inconsistency rate computed from this pilot's output, or hand-filter count/derived-quantity questions out of the scored set before reporting a headline number."
+}

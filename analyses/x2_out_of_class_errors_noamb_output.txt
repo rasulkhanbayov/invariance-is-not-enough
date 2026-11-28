@@ -1,0 +1,27 @@
+wrong numeric answers with both edits: 147; fit at 10%: 96
+outside the affine class even at 10%: 51
+  value read-offs among them: 35; matching another plotted quantity: 9 (chance against other charts: 8.9 expected)
+  properties (overlapping): wrong item 9 | corrected on an edited chart 15 | ignores exactly one edit 14
+  categories (first match): {'B corrected on an edit': 15, 'C ignores one edit': 12, 'D other': 24}
+  by family: {'bar': 8, 'grouped_bar': 9, 'stacked_bar': 10, 'line': 7, 'log_axis': 17} | by question type: {'arithmetic': 16, 'value_read': 35}
+
+examples (first per category by seed, id):
+  [B corrected on an edit] seed 0 bar_arithmetic_1201294949 | What is the sum of the values across "Alpha", "Hotel", "Golf", "Bravo"? | a*=235.5
+     base 210.0 | x2: true 471.0, answer 450.0, ECS target 420 | +40: true 275.5, answer 280.0, ECS target 250 | zoom answer 235.0
+     data labels ['Golf', 'Lima', 'Hotel', 'Alpha', 'Bravo'] values [78.1, 19.3, 79.1, 12.7, 65.6]
+  [C ignores one edit] seed 0 grouped_bar_arithmetic_397615643 | What is the sum of the values across "Echo", "Alpha"? | a*=164.0
+     base 130.0 | x2: true 328.0, answer 250.0, ECS target 260 | +40: true 204.0, answer 130.0, ECS target 170 | zoom answer 105.0
+     data labels ['Charlie', 'Alpha', 'Echo', 'Golf'] values [[73.0, 16.0], [15.0, 69.0], [66.0, 14.0], [15.0, 67.0]]
+  [D other] seed 0 log_axis_value_read_1432194064 | What is the value of "Mike"? | a*=55.6
+     base 20.0 | x2: true 111.2, answer 100.0, ECS target 40 | +10: true 65.6, answer 50.0, ECS target 30 | zoom answer 50.0
+     data labels ['Foxtrot', 'Mike', 'Lima'] values [3950.2, 55.6, 560.7]
+
+InternVL2 comparison error with the swap fired (first by seed, id):
+  seed 1 line_comparison_1643007487 | Which is larger: "Central" or "West"? | true West | base Central (REA 0.86) | after swap: true Central, answer Central, ECS target West
+
+share of answers with one significant digit (gridline-like values)
+  log-axis, outside the class: model answers 32/51, true answers 0/51
+  other families, outside the class: model answers 22/102, true answers 5/102
+  log-axis, fitting the class: model answers 44/81, true answers 0/81
+outside the class (51): invariance-blind 2; ECS<0.5 47; any residual 50
+inside the class at 10% (96): invariance-blind 17; ECS<0.5 64; any residual 90

@@ -1,0 +1,3 @@
+e1_qwen7b {'wrong_n': 230, 'affine_persistent@10%': 148, 'of_which_constant_answer(alpha~0)': 28, 'pure_scale_bias(beta~0,alpha!=1)': 11, 'affine_persistent@5%': 93, 'of_which_pie_value_read': 37}
+qwen3b {'wrong_n': 410, 'affine_persistent@5%': 163, 'affine_persistent@10%': 236, 'of_which_constant_answer(alpha~0)': 46, 'pure_scale_bias(beta~0,alpha!=1)': 25, 'of_which_pie_value_read': 59}
+internvl2 {'wrong_n': 480, 'affine_persistent@10%': 226, 'of_which_constant_answer(alpha~0)': 46, 'pure_scale_bias(beta~0,alpha!=1)': 33, 'affine_persistent@5%': 155, 'of_which_pie_value_read': 63}

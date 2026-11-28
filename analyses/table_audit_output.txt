@@ -1,0 +1,12 @@
+primary N=859 IBEM=60
+note g: comb threshold at 5% = 0.2857 (2/7 = 0.2857); FPR 0.0273; IBEM 4/60
+   ECS threshold at 5% = 0.5000, IBEM 15/60
+RC-AUC REA=0.063  ECS=0.053  comb=0.060
+   ECS-REA: -0.010 [-0.015,-0.005]
+   comb-REA: -0.003 [-0.006,+0.000]
+family bar          N=150 correct=116 acc=0.7733 IBEM=2 (1.3%) flagged=1 comb AUROC=0.950 IBEM qtypes={'arithmetic': np.int64(2)}
+family grouped_bar  N=150 correct=69 acc=0.4600 IBEM=30 (20.0%) flagged=1 comb AUROC=0.801 IBEM qtypes={'extremum': np.int64(22), 'arithmetic': np.int64(4), 'comparison': np.int64(4)}
+family line         N=150 correct=128 acc=0.8533 IBEM=3 (2.0%) flagged=0 comb AUROC=0.922 IBEM qtypes={'comparison': np.int64(3)}
+family log_axis     N=150 correct=94 acc=0.6267 IBEM=20 (13.3%) flagged=11 comb AUROC=0.945 IBEM qtypes={'value_read': np.int64(10), 'arithmetic': np.int64(6), 'extremum': np.int64(2), 'trend_sign': np.int64(2)}
+family pie          N=109 correct=109 acc=1.0000 IBEM=0 (0.0%) flagged=0 comb AUROC=nan IBEM qtypes={}
+family stacked_bar  N=150 correct=107 acc=0.7133 IBEM=5 (3.3%) flagged=1 comb AUROC=0.927 IBEM qtypes={'arithmetic': np.int64(5)}

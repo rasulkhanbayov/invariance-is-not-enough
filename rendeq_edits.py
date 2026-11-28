@@ -51,32 +51,16 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
-# -- import generator from the render-equivalence project --
-# External dependency: https://github.com/rasulkhanbayov/render-equivalence
-# Pinned commit: 126f03a ("experiment done") — the last commit that changed
-# rendeq_generator.py before REND-EQUIV / this paper's results were produced.
-# Path is resolved via REND_EQUIV_REPO env var, defaulting to a sibling checkout
-# next to this repo (../render-equivalence) so a fresh clone of both repos works
-# without hardcoding a specific machine's home directory.
-_REND_EQUIV_REPO = os.environ.get(
-    "REND_EQUIV_REPO",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "render-equivalence"),
+# -- import generator (adapted: rebuilt from scratch in generator_build/, see
+#    rendeq_generator.py's module docstring for provenance) --
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rendeq_generator import (
+    Data, Question, Answer, Instance, Difficulty, PLOT_FAMILIES,
+    FAMILY_QUESTIONS, SAMPLERS, QUESTION_PROGRAMS, STYLE_SPACE,
+    make_instance, render_instance, sample_distinct_styles,
+    _flat_series_values, _answer_from_params, self_check_instance,
+    _answers_equal,
 )
-sys.path.insert(0, _REND_EQUIV_REPO)
-try:
-    from rendeq_generator import (
-        Data, Question, Answer, Instance, Difficulty, PLOT_FAMILIES,
-        FAMILY_QUESTIONS, SAMPLERS, QUESTION_PROGRAMS, STYLE_SPACE,
-        make_instance, render_instance, sample_distinct_styles,
-        _flat_series_values, _answer_from_params, self_check_instance,
-        _answers_equal,
-    )
-except ImportError as exc:
-    raise ImportError(
-        f"Could not import rendeq_generator from '{_REND_EQUIV_REPO}'. "
-        "Clone https://github.com/rasulkhanbayov/render-equivalence at commit "
-        "126f03a next to this repo, or set REND_EQUIV_REPO to its path."
-    ) from exc
 
 
 # ======================================================================
@@ -847,7 +831,7 @@ def _smoke_test(render: bool = False):
             print(f"  {op_name:15s}: ERROR {ex}")
 
     if render:
-        out = "/tmp/claude-1000/-home-ubuntu-3-ACL/76dd6e99-586d-45e1-a4a5-a72e9b217393/scratchpad/_rendeq_equiv_smoke"
+        out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_rendeq_equiv_smoke")
         print(f"\nRendering 1 bar instance (base + edits) into {out}/ ...")
         rng3 = np.random.default_rng(99)
         diff = Difficulty(n_series=4, precision=1)

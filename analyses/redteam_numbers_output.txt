@@ -1,0 +1,60 @@
+
+== e1_qwen7b: N=779 IBEM=26 wrong=183
+   any data-edit residual (new default)   IBEM 23/26 (88.5%)  all wrong 155/183 (84.7%)  false flags 57/596 (9.6%)  precision 73.1%
+   zoom alone                             IBEM 12/26 (46.2%)  all wrong 126/183 (68.9%)  false flags 40/596 (6.7%)  precision 75.9%
+   data edit or zoom                      IBEM 23/26 (88.5%)  all wrong 168/183 (91.8%)  false flags 82/596 (13.8%)  precision 67.2%
+   mean rule ECS<0.5 (old default)        IBEM 14/26 (53.8%)  all wrong 130/183 (71.0%)  false flags 18/596 (3.0%)  precision 87.8%
+   questions with no data edit (zoom only): 41 of 779; IBEM among them 0
+   fires on correct: zoom                   40/596 (6.7%) | on IBEM 12/26
+   fires on correct: swap_labels            11/398 (2.8%) | on IBEM 1/2
+   fires on correct: delete_max             12/174 (6.9%) | on IBEM 0/2
+   fires on correct: offset                 18/153 (11.8%) | on IBEM 8/19
+   fires on correct: offset on difference   1/4 (25.0%) | on IBEM 1/5
+   fires on correct: scale                  20/157 (12.7%) | on IBEM 20/24
+   numeric vs zoom, all wrong numeric answers  n= 174: numeric higher 42, zoom higher 55, sign test p=0.223 | firing rates numeric 0.69, zoom 0.71
+   numeric vs zoom, IBEM numeric               n=  24: numeric higher 11, zoom higher 7, sign test p=0.481 | firing rates numeric 0.65, zoom 0.46
+   numeric vs zoom, correct numeric answers    n= 157: numeric higher 22, zoom higher 33, sign test p=0.177 | firing rates numeric 0.12, zoom 0.22
+
+== qwen3b: N=1283 IBEM=45 wrong=370
+   any data-edit residual (new default)   IBEM 42/45 (93.3%)  all wrong 318/370 (85.9%)  false flags 109/913 (11.9%)  precision 74.5%
+   zoom alone                             IBEM 18/45 (40.0%)  all wrong 236/370 (63.8%)  false flags 76/913 (8.3%)  precision 75.6%
+   data edit or zoom                      IBEM 42/45 (93.3%)  all wrong 345/370 (93.2%)  false flags 153/913 (16.8%)  precision 69.3%
+   mean rule ECS<0.5 (old default)        IBEM 23/45 (51.1%)  all wrong 251/370 (67.8%)  false flags 41/913 (4.5%)  precision 86.0%
+   questions with no data edit (zoom only): 76 of 1283; IBEM among them 0
+   fires on correct: zoom                   76/913 (8.3%) | on IBEM 18/45
+   fires on correct: swap_labels            22/606 (3.6%) | on IBEM 8/9
+   fires on correct: delete_max             15/262 (5.7%) | on IBEM 0/4
+   fires on correct: offset                 40/227 (17.6%) | on IBEM 15/31
+   fires on correct: offset on difference   1/6 (16.7%) | on IBEM 0/5
+   fires on correct: scale                  48/233 (20.6%) | on IBEM 30/36
+   numeric vs zoom, all wrong numeric answers  n= 318: numeric higher 85, zoom higher 86, sign test p=1 | firing rates numeric 0.71, zoom 0.69
+   numeric vs zoom, IBEM numeric               n=  36: numeric higher 16, zoom higher 10, sign test p=0.327 | firing rates numeric 0.67, zoom 0.50
+   numeric vs zoom, correct numeric answers    n= 233: numeric higher 45, zoom higher 50, sign test p=0.682 | firing rates numeric 0.19, zoom 0.26
+
+== internvl2: N=1283 IBEM=56 wrong=498
+   any data-edit residual (new default)   IBEM 40/56 (71.4%)  all wrong 424/498 (85.1%)  false flags 166/785 (21.1%)  precision 71.9%
+   zoom alone                             IBEM 11/56 (19.6%)  all wrong 264/498 (53.0%)  false flags 64/785 (8.2%)  precision 80.5%
+   data edit or zoom                      IBEM 41/56 (73.2%)  all wrong 448/498 (90.0%)  false flags 198/785 (25.2%)  precision 69.3%
+   mean rule ECS<0.5 (old default)        IBEM 13/56 (23.2%)  all wrong 307/498 (61.6%)  false flags 61/785 (7.8%)  precision 83.4%
+   questions with no data edit (zoom only): 76 of 1283; IBEM among them 0
+   fires on correct: zoom                   64/785 (8.2%) | on IBEM 11/56
+   fires on correct: swap_labels            79/543 (14.5%) | on IBEM 23/28
+   fires on correct: delete_max             36/235 (15.3%) | on IBEM 0/10
+   fires on correct: offset                 39/163 (23.9%) | on IBEM 9/22
+   fires on correct: offset on difference   1/5 (20.0%) | on IBEM 2/6
+   fires on correct: scale                  48/168 (28.6%) | on IBEM 14/28
+   numeric vs zoom, all wrong numeric answers  n= 383: numeric higher 117, zoom higher 87, sign test p=0.0421 | firing rates numeric 0.72, zoom 0.62
+   numeric vs zoom, IBEM numeric               n=  28: numeric higher 10, zoom higher 3, sign test p=0.0923 | firing rates numeric 0.46, zoom 0.29
+   numeric vs zoom, correct numeric answers    n= 168: numeric higher 42, zoom higher 43, sign test p=1 | firing rates numeric 0.26, zoom 0.32
+
+A-2 new seeds, all wrong numeric answers: n=1368 numeric higher 423, zoom higher 431, two-sided sign p=0.811; rates numeric 0.632 zoom 0.617
+
+A-2 new seeds, IBEM numeric: n=252 numeric higher 136, zoom higher 53, two-sided sign p=1.34e-09; rates numeric 0.599 zoom 0.349
+
+InternVL2 comparison IBEM errors with the swap fired: 16; model kept its label in 16
+persistence e1_qwen7b: fit5 56/147 = 38.1% CP (np.float64(30.2), np.float64(46.5)); fit10 96/147 = 65.3% CP (np.float64(57.0), np.float64(73.0))
+per-seed e1_qwen7b: sample SD accuracy 0.0283, combined AUROC 0.0067
+per-seed qwen3b: sample SD accuracy 0.0180, combined AUROC 0.0120
+per-seed internvl2: sample SD accuracy 0.0158, combined AUROC 0.0141
+Qwen-3B within type: answer-token entropy 0.860 vs ECS 0.878: -0.018 [-0.052, +0.016]
+Claude Sonnet 5: any data-edit residual on wrong 22/27, on correct 15/222; unparseable edited answers {'delete_max': 1, 'offset': 2, 'scale': 2}

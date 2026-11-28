@@ -1,0 +1,61 @@
+
+== e1_qwen7b: IBEM n=60  ECS<0.5 14  any-residual 32
+  numeric IBEM with both numeric edits (no difference questions): n=21
+  (scale fires, offset fires, zoom fires, flagged at 0.5): count
+    (0, 0, 0, False): 1
+    (0, 1, 0, False): 2
+    (0, 1, 1, True): 2
+    (1, 0, 0, False): 5
+    (1, 0, 1, True): 5
+    (1, 1, 0, True): 2
+    (1, 1, 1, True): 4
+  exactly one numeric edit fires: 14, of which NOT flagged at 0.5: 7
+  at least one numeric edit fires (Theorem 4's rule): 20/21; flagged at 0.5: 13
+
+== qwen3b: IBEM n=114  ECS<0.5 27  any-residual 67
+  numeric IBEM with both numeric edits (no difference questions): n=36
+  (scale fires, offset fires, zoom fires, flagged at 0.5): count
+    (0, 1, 0, False): 4
+    (0, 1, 1, True): 3
+    (1, 0, 0, False): 8
+    (1, 0, 1, True): 8
+    (1, 1, 0, True): 6
+    (1, 1, 1, True): 7
+  exactly one numeric edit fires: 23, of which NOT flagged at 0.5: 12
+  at least one numeric edit fires (Theorem 4's rule): 36/36; flagged at 0.5: 24
+
+== internvl2: IBEM n=96  ECS<0.5 20  any-residual 61
+  numeric IBEM with both numeric edits (no difference questions): n=25
+  (scale fires, offset fires, zoom fires, flagged at 0.5): count
+    (0, 0, 0, False): 6
+    (0, 0, 1, False): 1
+    (0, 1, 0, False): 3
+    (0, 1, 1, True): 1
+    (1, 0, 0, False): 5
+    (1, 0, 1, True): 1
+    (1, 1, 0, True): 4
+    (1, 1, 1, True): 4
+  exactly one numeric edit fires: 10, of which NOT flagged at 0.5: 8
+  at least one numeric edit fires (Theorem 4's rule): 18/25; flagged at 0.5: 10
+
+|a*| for numeric non-difference questions, seeds 0-2 (n=308): quartiles [ 59.8 117.2 173.2]
+  |a*|=60: offset(+10) exposes alpha only if |alpha-1|>0.35; scale(x2) exposes beta only if |beta|>6.0
+  |a*|=117: offset(+10) exposes alpha only if |alpha-1|>0.64; scale(x2) exposes beta only if |beta|>11.7
+  |a*|=173: offset(+10) exposes alpha only if |alpha-1|>0.92; scale(x2) exposes beta only if |beta|>17.3
+
+non-identity offset edits (n=308): smallest |alpha-1| the offset can expose at 5%, quartiles [0.25 0.31 0.38]
+scale edits (n=350): smallest |beta| the scale can expose at 5% (= 0.1|a*|), quartiles [ 5.2 10.3 16.5]
+
+e1_qwen7b: rows 859, (ECS<0.70) == any residual on 859; levels below 1: [0.0, 0.3333, 0.5, 0.6667]
+   IBEM swap on comparison: fired 1/7
+   IBEM swap on extremum: fired 1/24
+qwen3b: rows 1425, (ECS<0.70) == any residual on 1425; levels below 1: [0.0, 0.3333, 0.5, 0.6667]
+   IBEM swap on comparison: fired 11/19
+   IBEM swap on extremum: fired 4/33
+internvl2: rows 1425, (ECS<0.70) == any residual on 1425; levels below 1: [0.0, 0.3333, 0.5, 0.6667]
+   IBEM swap on comparison: fired 21/27
+   IBEM swap on extremum: fired 11/34
+
+e1_qwen7b: IBEM comparison errors where the swap fired: 1; edited answer = base label 1, different 0
+qwen3b: IBEM comparison errors where the swap fired: 11; edited answer = base label 11, different 0
+internvl2: IBEM comparison errors where the swap fired: 21; edited answer = base label 21, different 0

@@ -1,0 +1,49 @@
+
+== e1_qwen7b  N=859
+   AUROC REA=0.852  ECS=0.869  logprob=0.810  REA^ECS=0.900  rank(REA^ECS)=0.899  rank(REA^logprob)=0.870
+   AUROC REA^ECS - logprob: +0.090  95% CI [+0.057, +0.123]
+   AUROC REA^ECS - REA: +0.048  95% CI [+0.029, +0.069]
+   AUROC ECS - REA: +0.017  95% CI [-0.016, +0.046]
+   AUROC ECS - logprob: +0.058  95% CI [+0.025, +0.093]
+   AUROC rank(REA^ECS) - rank(REA^logprob): +0.029  95% CI [+0.006, +0.052]
+   AUROC REA^ECS - rank(REA^logprob): +0.029  95% CI [+0.007, +0.053]
+   RC-AUC REA^ECS - REA: -0.0028  95% CI [-0.0057, +0.0002]  (negative = better)
+   IBEM detection at 5% budget: ECS 0.250 [0.140,0.364]  logprob 0.300 [0.176,0.411]  diff -0.050 [-0.197,+0.115]
+   IBEM detection at 15% budget: ECS 0.533 [0.213,0.656]  logprob 0.417 [0.288,0.544]  diff +0.117 [-0.229,+0.263]
+
+== qwen3b  N=1425
+   AUROC REA=0.849  ECS=0.870  logprob=0.872  REA^ECS=0.892  rank(REA^ECS)=0.890  rank(REA^logprob)=0.897
+   AUROC REA^ECS - logprob: +0.020  95% CI [-0.001, +0.040]
+   AUROC REA^ECS - REA: +0.042  95% CI [+0.028, +0.057]
+   AUROC ECS - REA: +0.020  95% CI [-0.002, +0.042]
+   AUROC ECS - logprob: -0.002  95% CI [-0.024, +0.019]
+   AUROC rank(REA^ECS) - rank(REA^logprob): -0.007  95% CI [-0.022, +0.008]
+   AUROC REA^ECS - rank(REA^logprob): -0.005  95% CI [-0.021, +0.010]
+   RC-AUC REA^ECS - REA: -0.0043  95% CI [-0.0075, -0.0013]  (negative = better)
+   IBEM detection at 5% budget: ECS 0.237 [0.037,0.331]  logprob 0.219 [0.139,0.295]  diff +0.018 [-0.205,+0.116]
+   IBEM detection at 15% budget: ECS 0.351 [0.265,0.588]  logprob 0.439 [0.345,0.536]  diff -0.088 [-0.209,+0.148]
+
+== internvl2  N=1425
+   AUROC REA=0.873  ECS=0.850  logprob=0.844  REA^ECS=0.897  rank(REA^ECS)=0.896  rank(REA^logprob)=0.886
+   AUROC REA^ECS - logprob: +0.053  95% CI [+0.033, +0.073]
+   AUROC REA^ECS - REA: +0.023  95% CI [+0.010, +0.037]
+   AUROC ECS - REA: -0.024  95% CI [-0.045, -0.002]
+   AUROC ECS - logprob: +0.006  95% CI [-0.016, +0.028]
+   AUROC rank(REA^ECS) - rank(REA^logprob): +0.010  95% CI [-0.004, +0.024]
+   AUROC REA^ECS - rank(REA^logprob): +0.011  95% CI [-0.004, +0.025]
+   RC-AUC REA^ECS - REA: -0.0004  95% CI [-0.0049, +0.0040]  (negative = better)
+   IBEM detection at 5% budget: ECS 0.104 [0.047,0.173]  logprob 0.156 [0.071,0.233]  diff -0.052 [-0.136,+0.056]
+   IBEM detection at 15% budget: ECS 0.396 [0.162,0.495]  logprob 0.365 [0.230,0.462]  diff +0.031 [-0.191,+0.188]
+
+5. Sensitivity of the IBEM results to the REA cutoff (0.75 = at least 6 of 7 agree; 1.0 = all 7 agree)
+   e1_qwen7b  REA>=0.75: IBEM n= 60  zoom 13/60  swap 2/31  scale 20/27  offset 10/21  ECS<0.5 14/60  any-residual 32/60
+   e1_qwen7b  REA>=1.00: IBEM n= 41  zoom 6/41  swap 2/25  scale 12/15  offset 5/12  ECS<0.5 8/41  any-residual 19/41
+   qwen3b     REA>=0.75: IBEM n=114  zoom 23/114  swap 15/52  scale 32/41  offset 20/36  ECS<0.5 27/114  any-residual 67/114
+   qwen3b     REA>=1.00: IBEM n= 67  zoom 5/67  swap 12/32  scale 11/16  offset 8/14  ECS<0.5 8/67  any-residual 30/67
+   internvl2  REA>=0.75: IBEM n= 96  zoom 16/96  swap 32/61  scale 16/32  offset 12/25  ECS<0.5 20/96  any-residual 61/96
+   internvl2  REA>=1.00: IBEM n= 53  zoom 7/53  swap 20/41  scale 3/11  offset 3/9  ECS<0.5 7/53  any-residual 31/53
+
+6. Power planning for the paired numeric-vs-identity sign test (exact binomial, two-sided alpha 0.05, power 0.8)
+   Qwen2.5-VL-7B: observed share numeric-higher among discordant 0.62; discordant pairs needed 138; numeric IBEM instances needed ~177 (now 27, 0.78 discordant per instance)
+   Qwen2.5-VL-3B: observed share numeric-higher among discordant 0.63; discordant pairs needed 112; numeric IBEM instances needed ~153 (now 41, 0.73 discordant per instance)
+   InternVL2-8B: observed share numeric-higher among discordant 0.75; discordant pairs needed 30; numeric IBEM instances needed ~60 (now 32, 0.50 discordant per instance)

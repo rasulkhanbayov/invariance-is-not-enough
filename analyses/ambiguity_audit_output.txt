@@ -1,0 +1,49 @@
+comparison params example: {'a': 'Foxtrot', 'b': 'Juliet'}
+
+== e1_qwen7b: N=859  ambiguous items 61  IBEM 60
+   gb-comparison    ambiguous   7: accuracy 0.29; wrong answers equal to the alternative reading 5/5
+   gb-extremum      ambiguous  23: accuracy 0.00; wrong answers equal to the alternative reading 23/23
+   line-comparison  ambiguous   5: accuracy 0.40; wrong answers equal to the alternative reading 3/3
+   logaxis-trend    ambiguous  26: accuracy 0.88; wrong answers equal to the alternative reading 0/3
+   ('grouped_bar', 'extremum'): accuracy unambiguous 1.00 (n=21) vs ambiguous 0.00 (n=23)
+   ('grouped_bar', 'comparison'): accuracy unambiguous 1.00 (n=27) vs ambiguous 0.29 (n=7)
+   ('line', 'comparison'): accuracy unambiguous 1.00 (n=51) vs ambiguous 0.40 (n=5)
+   IBEM on ambiguous items 31/60; of which base answer = alternative reading 29
+   IBEM with no residual 28, of which ambiguous 26
+   zoom         IBEM all 13/60   unambiguous 13/29
+   swap_labels  IBEM all 2/31   unambiguous 1/2
+   delete_max   IBEM all 4/24   unambiguous 0/2
+   offset       IBEM all 11/27   unambiguous 11/27
+   scale        IBEM all 20/27   unambiguous 20/27
+
+== qwen3b: N=1425  ambiguous items 108  IBEM 114
+   gb-comparison    ambiguous  19: accuracy 0.42; wrong answers equal to the alternative reading 11/11
+   gb-extremum      ambiguous  36: accuracy 0.08; wrong answers equal to the alternative reading 32/33
+   line-comparison  ambiguous  13: accuracy 0.31; wrong answers equal to the alternative reading 9/9
+   logaxis-trend    ambiguous  40: accuracy 0.47; wrong answers equal to the alternative reading 0/21
+   ('grouped_bar', 'extremum'): accuracy unambiguous 0.86 (n=36) vs ambiguous 0.08 (n=36)
+   ('grouped_bar', 'comparison'): accuracy unambiguous 1.00 (n=42) vs ambiguous 0.42 (n=19)
+   ('line', 'comparison'): accuracy unambiguous 0.93 (n=76) vs ambiguous 0.31 (n=13)
+   IBEM on ambiguous items 64/114; of which base answer = alternative reading 43
+   IBEM with no residual 47, of which ambiguous 44
+   zoom         IBEM all 23/114   unambiguous 20/50
+   swap_labels  IBEM all 15/52   unambiguous 8/9
+   delete_max   IBEM all 11/33   unambiguous 0/4
+   offset       IBEM all 20/41   unambiguous 20/41
+   scale        IBEM all 32/41   unambiguous 32/41
+
+== internvl2: N=1425  ambiguous items 108  IBEM 96
+   gb-comparison    ambiguous  19: accuracy 0.58; wrong answers equal to the alternative reading 8/8
+   gb-extremum      ambiguous  36: accuracy 0.08; wrong answers equal to the alternative reading 29/33
+   line-comparison  ambiguous  13: accuracy 0.54; wrong answers equal to the alternative reading 6/6
+   logaxis-trend    ambiguous  40: accuracy 0.85; wrong answers equal to the alternative reading 0/6
+   ('grouped_bar', 'extremum'): accuracy unambiguous 0.89 (n=36) vs ambiguous 0.08 (n=36)
+   ('grouped_bar', 'comparison'): accuracy unambiguous 0.86 (n=42) vs ambiguous 0.58 (n=19)
+   ('line', 'comparison'): accuracy unambiguous 0.72 (n=76) vs ambiguous 0.54 (n=13)
+   IBEM on ambiguous items 36/96; of which base answer = alternative reading 33
+   IBEM with no residual 35, of which ambiguous 20
+   zoom         IBEM all 16/96   unambiguous 13/60
+   swap_labels  IBEM all 32/61   unambiguous 23/28
+   delete_max   IBEM all 7/34   unambiguous 0/10
+   offset       IBEM all 15/32   unambiguous 15/32
+   scale        IBEM all 16/32   unambiguous 16/32

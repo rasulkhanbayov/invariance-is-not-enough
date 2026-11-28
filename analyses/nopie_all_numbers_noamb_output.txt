@@ -1,0 +1,276 @@
+
+######## e1_qwen7b ALL  N=900 acc=0.697 IBEM=97 (10.8% of N)
+  AUROC  REA=0.788 ECS=0.881 logprob=0.719 comb=0.906
+  RC-AUC REA=0.077 ECS=0.064 comb=0.071
+  budget 0.05: REA=0.000@0.041  ECS=0.536@0.043  logprob=0.186@0.049  comb=0.041@0.027
+  budget 0.15: REA=0.000@0.089  ECS=0.711@0.140  logprob=0.258@0.150  comb=0.536@0.121
+  thr0.5: ECS on IBEM=0.526 (51/97) FPR=0.038 | comb on IBEM=0.526 same_set=True
+  per-seed acc=0.687/0.717/0.687  comb AUROC=0.908/0.916/0.897  SD(comb)=0.0079  SD(acc)=0.0141
+  comb-REA AUROC gain +0.118 [+0.089,+0.149] clustered
+  ECE REA: overall 0.112 [0.094,0.140]  hi-conf(n=623) 0.140 [0.111,0.169]
+  ECE comb: overall 0.066 [0.054,0.089]  hi-conf(n=623) 0.055 [0.038,0.080]
+  per-edit zoom          13/97  rate=0.134 CI[0.073,0.218]
+  per-edit swap_labels    2/31  rate=0.065 CI[0.008,0.214]
+  per-edit delete_max     4/24  rate=0.167 CI[0.047,0.374]
+  per-edit offset        48/64  rate=0.750 CI[0.626,0.850]
+  per-edit scale         57/64  rate=0.891 CI[0.788,0.955]
+  numeric 105/128 vs non-numeric 15/128: Fisher p=3.69e-13
+  scale vs offset: p=0.0639 x3=0.1917
+  swap vs numeric pooled: p=0.0000 ; swap rate 0.065 vs numeric 0.820
+  restricted (edited also wrong): zoom=12/96  swap_labels=0/29  delete_max=4/4  offset=41/56  scale=55/62
+  restricted numeric 96/118 vs non-numeric 12/125: p=1.2e-12
+  difficulty (edited-base, points): zoom=+1.3  swap_labels=-1.8  delete_max=+6.9  offset=+8.4  scale=+2.3
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=45.4/1.9  -swap_labels=51.5/3.7  -delete_max=52.6/3.7  -offset=10.3/1.9  -scale=7.2/2.2
+  any-edit 71.1/14.0  all-edit 4.1/0.8  oracle det 71.1 FPR 0.8
+  no residual at all: 28/97 = 28.9% CI[20.1,39.0]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:0.046 0.2:0.046 0.3:0.046 0.4:0.530 0.5:0.530 0.6:0.546 0.7:0.598 0.8:0.598 0.9:0.598  -> picks 0.9
+     test seeds t=0.5: IBEM det 50.0% FPR 4.0%
+     test seeds t=0.9: IBEM det 69.0% FPR 13.8%
+  IBEM by family: {'pie': 37, 'grouped_bar': 30, 'log_axis': 20, 'stacked_bar': 5, 'line': 3, 'bar': 2}
+  IBEM by qtype:  {'value_read': 47, 'extremum': 24, 'arithmetic': 17, 'comparison': 7, 'trend_sign': 2}
+  agg subset (arith|pie): n=290 IBEM%=18.6 ECS<0.5 on IBEM=79.6% REA AUROC=0.785 comb AUROC=0.953 ECS AUROC=0.943
+  arithmetic only: n=140 IBEM%=12.1 ECS<0.5 on IBEM=35.3% (6/17) REA AUROC=0.793 comb AUROC=0.848
+   fam pie          N=150 acc=0.75 IBEM%=24.7 ECS<0.5 on IBEM=37/37  AUROC ECS=0.982 comb=0.982 REA=0.500
+   fam grouped_bar  N=150 acc=0.46 IBEM%=20.0 ECS<0.5 on IBEM=1/30  AUROC ECS=0.794 comb=0.801 REA=0.779
+   fam log_axis     N=150 acc=0.63 IBEM%=13.3 ECS<0.5 on IBEM=11/20  AUROC ECS=0.912 comb=0.945 REA=0.873
+   fam stacked_bar  N=150 acc=0.71 IBEM%=3.3 ECS<0.5 on IBEM=1/5  AUROC ECS=0.873 comb=0.927 REA=0.860
+   fam line         N=150 acc=0.85 IBEM%=2.0 ECS<0.5 on IBEM=0/3  AUROC ECS=0.864 comb=0.922 REA=0.894
+   fam bar          N=150 acc=0.77 IBEM%=1.3 ECS<0.5 on IBEM=1/2  AUROC ECS=0.902 comb=0.950 REA=0.945
+
+######## e1_qwen7b NOPIE  N=779 acc=0.765 IBEM=26 (3.3% of N)
+  AUROC  REA=0.911 ECS=0.931 logprob=0.861 comb=0.965
+  RC-AUC REA=0.044 ECS=0.038 comb=0.037
+  budget 0.05: REA=0.000@0.040  ECS=0.538@0.035  logprob=0.538@0.049  comb=0.538@0.047
+  budget 0.15: REA=0.000@0.089  ECS=0.923@0.138  logprob=0.615@0.149  comb=0.538@0.112
+  thr0.5: ECS on IBEM=0.538 (14/26) FPR=0.030 | comb on IBEM=0.538 same_set=True
+  per-seed acc=0.757/0.797/0.742  comb AUROC=0.959/0.972/0.965  SD(comb)=0.0055  SD(acc)=0.0231
+  comb-REA AUROC gain +0.054 [+0.034,+0.077] clustered
+  ECE REA: overall 0.036 [0.028,0.061]  hi-conf(n=524) 0.034 [0.017,0.053]
+  ECE comb: overall 0.050 [0.039,0.069]  hi-conf(n=524) 0.021 [0.010,0.036]
+  per-edit zoom          12/26  rate=0.462 CI[0.266,0.666]
+  per-edit swap_labels    1/2   rate=0.500 CI[0.013,0.987]
+  per-edit delete_max     0/2   rate=0.000 CI[0.000,0.842]
+  per-edit offset         9/24  rate=0.375 CI[0.188,0.594]
+  per-edit scale         20/24  rate=0.833 CI[0.626,0.953]
+  numeric 29/48 vs non-numeric 13/28: Fisher p=0.339
+  scale vs offset: p=0.0027 x3=0.0080
+  swap vs numeric pooled: p=1.0000 ; swap rate 0.500 vs numeric 0.604
+  restricted (edited also wrong): zoom=11/25  swap_labels=0/1  delete_max=0/0  offset=8/22  scale=19/23
+  restricted numeric 27/45 vs non-numeric 11/26: p=0.217
+  difficulty (edited-base, points): zoom=+1.8  swap_labels=-2.0  delete_max=-2.8  offset=+9.4  scale=+3.6
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=23.1/1.2  -swap_labels=50.0/2.9  -delete_max=53.8/2.9  -offset=38.5/1.7  -scale=26.9/2.0
+  any-edit 92.3/13.8  all-edit 15.4/0.5  oracle det 92.3 FPR 0.5
+  no residual at all: 2/26 = 7.7% CI[0.9,25.1]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:0.167 0.2:0.167 0.3:0.167 0.4:0.553 0.5:0.553 0.6:0.543 0.7:0.688 0.8:0.688 0.9:0.688  -> picks 0.9
+     test seeds t=0.5: IBEM det 50.0% FPR 3.0%
+     test seeds t=0.9: IBEM det 100.0% FPR 13.4%
+  IBEM by family: {'log_axis': 18, 'stacked_bar': 5, 'bar': 2, 'grouped_bar': 1}
+  IBEM by qtype:  {'arithmetic': 14, 'value_read': 10, 'extremum': 2}
+  agg subset (arith|pie): n=230 IBEM%=6.1 ECS<0.5 on IBEM=42.9% REA AUROC=0.911 comb AUROC=0.964 ECS AUROC=0.952
+  arithmetic only: n=121 IBEM%=11.6 ECS<0.5 on IBEM=42.9% (6/14) REA AUROC=0.790 comb AUROC=0.850
+   fam log_axis     N=124 acc=0.57 IBEM%=14.5 ECS<0.5 on IBEM=11/18  AUROC ECS=0.940 comb=0.959 REA=0.874
+   fam stacked_bar  N=150 acc=0.71 IBEM%=3.3 ECS<0.5 on IBEM=1/5  AUROC ECS=0.873 comb=0.927 REA=0.860
+   fam bar          N=150 acc=0.77 IBEM%=1.3 ECS<0.5 on IBEM=1/2  AUROC ECS=0.902 comb=0.950 REA=0.945
+   fam grouped_bar  N=101 acc=0.66 IBEM%=1.0 ECS<0.5 on IBEM=1/1  AUROC ECS=0.979 comb=0.996 REA=0.973
+   fam line         N=145 acc=0.87 IBEM%=0.0 ECS<0.5 on IBEM=0/0  AUROC ECS=0.907 comb=0.990 REA=0.984
+   fam pie          N=109 acc=1.00 IBEM%=0.0 ECS<0.5 on IBEM=0/0  AUROC ECS=0.500 comb=0.500 REA=0.500
+
+######## qwen3b ALL  N=1500 acc=0.638 IBEM=177 (11.8% of N)
+  AUROC  REA=0.789 ECS=0.872 logprob=0.849 comb=0.889
+  RC-AUC REA=0.110 ECS=0.094 comb=0.104
+  budget 0.05: REA=0.000@0.046  ECS=0.040@0.014  logprob=0.141@0.049  comb=0.040@0.030
+  budget 0.15: REA=0.000@0.124  ECS=0.582@0.074  logprob=0.288@0.149  comb=0.582@0.134
+  thr0.5: ECS on IBEM=0.508 (90/177) FPR=0.053 | comb on IBEM=0.508 same_set=True
+  per-seed acc=0.650/0.660/0.637/0.623/0.620  comb AUROC=0.897/0.920/0.838/0.915/0.874  SD(comb)=0.0302  SD(acc)=0.0153
+  comb-REA AUROC gain +0.100 [+0.082,+0.119] clustered
+  ECE REA: overall 0.128 [0.113,0.151]  hi-conf(n=954) 0.165 [0.142,0.190]
+  ECE comb: overall 0.079 [0.066,0.098]  hi-conf(n=954) 0.066 [0.054,0.088]
+  per-edit zoom          23/177 rate=0.130 CI[0.084,0.189]
+  per-edit swap_labels   15/52  rate=0.288 CI[0.171,0.431]
+  per-edit delete_max    11/33  rate=0.333 CI[0.180,0.518]
+  per-edit offset        83/104 rate=0.798 CI[0.708,0.870]
+  per-edit scale         95/104 rate=0.913 CI[0.842,0.960]
+  numeric 178/208 vs non-numeric 38/229: Fisher p=1.72e-12
+  scale vs offset: p=0.0287 x3=0.0860
+  swap vs numeric pooled: p=0.0000 ; swap rate 0.288 vs numeric 0.856
+  restricted (edited also wrong): zoom=20/174  swap_labels=0/37  delete_max=11/11  offset=67/87  scale=92/101
+  restricted numeric 159/188 vs non-numeric 20/211: p=9.6e-13
+  difficulty (edited-base, points): zoom=-0.1  swap_labels=+1.0  delete_max=+8.9  offset=+3.8  scale=+1.4
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=49.2/4.1  -swap_labels=52.0/6.0  -delete_max=50.3/5.0  -offset=10.2/3.3  -scale=6.2/2.2
+  any-edit 73.4/17.8  all-edit 4.0/1.4  oracle det 73.4 FPR 1.4
+  no residual at all: 47/177 = 26.6% CI[20.2,33.7]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:-0.005 0.2:-0.005 0.3:-0.005 0.4:0.510 0.5:0.510 0.6:0.555 0.7:0.579 0.8:0.579 0.9:0.579  -> picks 0.9
+     test seeds t=0.5: IBEM det 50.0% FPR 5.8%
+     test seeds t=0.9: IBEM det 73.6% FPR 18.5%
+  IBEM by family: {'pie': 63, 'grouped_bar': 47, 'log_axis': 45, 'line': 10, 'stacked_bar': 6, 'bar': 6}
+  IBEM by qtype:  {'value_read': 74, 'extremum': 33, 'arithmetic': 30, 'trend_sign': 21, 'comparison': 19}
+  agg subset (arith|pie): n=506 IBEM%=18.4 ECS<0.5 on IBEM=86.0% REA AUROC=0.788 comb AUROC=0.917 ECS AUROC=0.905
+  arithmetic only: n=256 IBEM%=11.7 ECS<0.5 on IBEM=56.7% (17/30) REA AUROC=0.717 comb AUROC=0.751
+   fam pie          N=250 acc=0.74 IBEM%=25.2 ECS<0.5 on IBEM=63/63  AUROC ECS=0.931 comb=0.931 REA=0.457
+   fam grouped_bar  N=250 acc=0.47 IBEM%=18.8 ECS<0.5 on IBEM=8/47  AUROC ECS=0.816 comb=0.807 REA=0.762
+   fam log_axis     N=250 acc=0.49 IBEM%=18.0 ECS<0.5 on IBEM=12/45  AUROC ECS=0.840 comb=0.851 REA=0.807
+   fam line         N=250 acc=0.81 IBEM%=4.0 ECS<0.5 on IBEM=1/10  AUROC ECS=0.916 comb=0.928 REA=0.869
+   fam bar          N=250 acc=0.76 IBEM%=2.4 ECS<0.5 on IBEM=3/6  AUROC ECS=0.916 comb=0.954 REA=0.931
+   fam stacked_bar  N=250 acc=0.57 IBEM%=2.4 ECS<0.5 on IBEM=3/6  AUROC ECS=0.839 comb=0.912 REA=0.882
+
+######## qwen3b NOPIE  N=1283 acc=0.712 IBEM=45 (3.5% of N)
+  AUROC  REA=0.909 ECS=0.921 logprob=0.907 comb=0.951
+  RC-AUC REA=0.066 ECS=0.059 comb=0.059
+  budget 0.05: REA=0.000@0.042  ECS=0.511@0.045  logprob=0.444@0.049  comb=0.133@0.027
+  budget 0.15: REA=0.000@0.120  ECS=0.622@0.060  logprob=0.600@0.149  comb=0.622@0.117
+  thr0.5: ECS on IBEM=0.511 (23/45) FPR=0.045 | comb on IBEM=0.511 same_set=True
+  per-seed acc=0.722/0.727/0.704/0.722/0.684  comb AUROC=0.959/0.960/0.931/0.956/0.948  SD(comb)=0.0107  SD(acc)=0.0161
+  comb-REA AUROC gain +0.042 [+0.028,+0.056] clustered
+  ECE REA: overall 0.040 [0.031,0.061]  hi-conf(n=791) 0.037 [0.022,0.052]
+  ECE comb: overall 0.060 [0.047,0.076]  hi-conf(n=791) 0.031 [0.020,0.045]
+  per-edit zoom          18/45  rate=0.400 CI[0.257,0.557]
+  per-edit swap_labels    8/9   rate=0.889 CI[0.518,0.997]
+  per-edit delete_max     0/4   rate=0.000 CI[0.000,0.602]
+  per-edit offset        15/36  rate=0.417 CI[0.255,0.592]
+  per-edit scale         30/36  rate=0.833 CI[0.672,0.936]
+  numeric 45/72 vs non-numeric 26/54: Fisher p=0.146
+  scale vs offset: p=0.0005 x3=0.0016
+  swap vs numeric pooled: p=0.1529 ; swap rate 0.889 vs numeric 0.625
+  restricted (edited also wrong): zoom=17/44  swap_labels=0/1  delete_max=0/0  offset=12/32  scale=28/34
+  restricted numeric 40/66 vs non-numeric 17/45: p=0.0213
+  difficulty (edited-base, points): zoom=-0.4  swap_labels=+0.5  delete_max=+3.0  offset=+3.8  scale=+3.3
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=35.6/2.6  -swap_labels=51.1/5.0  -delete_max=51.1/4.2  -offset=35.6/3.4  -scale=17.8/2.2
+  any-edit 93.3/16.8  all-edit 13.3/1.3  oracle det 93.3 FPR 1.3
+  no residual at all: 3/45 = 6.7% CI[1.4,18.3]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:-0.005 0.2:-0.005 0.3:-0.005 0.4:0.463 0.5:0.463 0.6:0.453 0.7:0.853 0.8:0.853 0.9:0.853  -> picks 0.9
+     test seeds t=0.5: IBEM det 51.2% FPR 4.7%
+     test seeds t=0.9: IBEM det 92.7% FPR 17.3%
+  IBEM by family: {'log_axis': 24, 'stacked_bar': 6, 'bar': 6, 'grouped_bar': 5, 'line': 4}
+  IBEM by qtype:  {'arithmetic': 25, 'value_read': 11, 'comparison': 5, 'extremum': 4}
+  agg subset (arith|pie): n=397 IBEM%=6.3 ECS<0.5 on IBEM=56.0% REA AUROC=0.912 comb AUROC=0.945 ECS AUROC=0.922
+  arithmetic only: n=222 IBEM%=11.3 ECS<0.5 on IBEM=56.0% (14/25) REA AUROC=0.718 comb AUROC=0.759
+   fam log_axis     N=210 acc=0.49 IBEM%=11.4 ECS<0.5 on IBEM=12/24  AUROC ECS=0.912 comb=0.921 REA=0.863
+   fam grouped_bar  N=161 acc=0.65 IBEM%=3.1 ECS<0.5 on IBEM=4/5  AUROC ECS=0.950 comb=0.960 REA=0.916
+   fam bar          N=250 acc=0.76 IBEM%=2.4 ECS<0.5 on IBEM=3/6  AUROC ECS=0.916 comb=0.954 REA=0.931
+   fam stacked_bar  N=250 acc=0.57 IBEM%=2.4 ECS<0.5 on IBEM=3/6  AUROC ECS=0.839 comb=0.912 REA=0.882
+   fam line         N=237 acc=0.84 IBEM%=1.7 ECS<0.5 on IBEM=1/4  AUROC ECS=0.951 comb=0.969 REA=0.939
+   fam pie          N=175 acc=1.00 IBEM%=0.0 ECS<0.5 on IBEM=0/0  AUROC ECS=0.500 comb=0.500 REA=0.500
+
+######## internvl2 ALL  N=1500 acc=0.566 IBEM=160 (10.7% of N)
+  AUROC  REA=0.817 ECS=0.853 logprob=0.790 comb=0.893
+  RC-AUC REA=0.157 ECS=0.147 comb=0.151
+  budget 0.05: REA=0.000@0.020  ECS=0.062@0.021  logprob=0.094@0.049  comb=0.062@0.039
+  budget 0.15: REA=0.000@0.141  ECS=0.637@0.147  logprob=0.219@0.150  comb=0.525@0.146
+  thr0.5: ECS on IBEM=0.525 (84/160) FPR=0.088 | comb on IBEM=0.525 same_set=True
+  per-seed acc=0.573/0.533/0.583/0.560/0.580  comb AUROC=0.890/0.882/0.914/0.903/0.879  SD(comb)=0.0132  SD(acc)=0.0182
+  comb-REA AUROC gain +0.075 [+0.057,+0.094] clustered
+  ECE REA: overall 0.133 [0.115,0.154]  hi-conf(n=823) 0.167 [0.140,0.194]
+  ECE comb: overall 0.052 [0.045,0.074]  hi-conf(n=823) 0.057 [0.042,0.081]
+  per-edit zoom          16/160 rate=0.100 CI[0.058,0.157]
+  per-edit swap_labels   32/61  rate=0.525 CI[0.393,0.654]
+  per-edit delete_max     7/34  rate=0.206 CI[0.087,0.379]
+  per-edit offset        79/96  rate=0.823 CI[0.732,0.893]
+  per-edit scale         80/96  rate=0.833 CI[0.744,0.902]
+  numeric 159/192 vs non-numeric 48/221: Fisher p=1.55e-12
+  scale vs offset: p=1.0000 x3=1.0000
+  swap vs numeric pooled: p=0.0000 ; swap rate 0.525 vs numeric 0.828
+  restricted (edited also wrong): zoom=9/152  swap_labels=4/33  delete_max=7/7  offset=67/79  scale=76/90
+  restricted numeric 143/169 vs non-numeric 13/185: p=7.77e-13
+  difficulty (edited-base, points): zoom=+1.2  swap_labels=-0.7  delete_max=+12.5  offset=+6.4  scale=+0.6
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=60.6/11.1  -swap_labels=51.2/7.1  -delete_max=50.6/6.4  -offset=8.8/6.0  -scale=9.4/5.7
+  any-edit 78.1/26.1  all-edit 6.2/2.1  oracle det 78.1 FPR 2.1
+  no residual at all: 35/160 = 21.9% CI[15.7,29.1]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:0.013 0.2:0.013 0.3:0.013 0.4:0.489 0.5:0.489 0.6:0.472 0.7:0.453 0.8:0.453 0.9:0.453  -> picks 0.5
+     test seeds t=0.5: IBEM det 51.2% FPR 8.9%
+  IBEM by family: {'pie': 69, 'grouped_bar': 38, 'log_axis': 16, 'bar': 15, 'line': 13, 'stacked_bar': 9}
+  IBEM by qtype:  {'value_read': 80, 'extremum': 34, 'comparison': 27, 'arithmetic': 16, 'trend_sign': 3}
+  agg subset (arith|pie): n=506 IBEM%=16.8 ECS<0.5 on IBEM=83.5% REA AUROC=0.783 comb AUROC=0.901 ECS AUROC=0.848
+  arithmetic only: n=256 IBEM%=6.2 ECS<0.5 on IBEM=43.8% (7/16) REA AUROC=0.798 comb AUROC=0.841
+   fam pie          N=250 acc=0.60 IBEM%=27.6 ECS<0.5 on IBEM=64/69  AUROC ECS=0.831 comb=0.894 REA=0.532
+   fam grouped_bar  N=250 acc=0.39 IBEM%=15.2 ECS<0.5 on IBEM=8/38  AUROC ECS=0.813 comb=0.828 REA=0.792
+   fam log_axis     N=250 acc=0.50 IBEM%=6.4 ECS<0.5 on IBEM=8/16  AUROC ECS=0.933 comb=0.960 REA=0.935
+   fam bar          N=250 acc=0.67 IBEM%=6.0 ECS<0.5 on IBEM=2/15  AUROC ECS=0.796 comb=0.871 REA=0.858
+   fam line         N=250 acc=0.72 IBEM%=5.2 ECS<0.5 on IBEM=1/13  AUROC ECS=0.847 comb=0.874 REA=0.831
+   fam stacked_bar  N=250 acc=0.51 IBEM%=3.6 ECS<0.5 on IBEM=1/9  AUROC ECS=0.869 comb=0.909 REA=0.911
+
+######## internvl2 NOPIE  N=1283 acc=0.612 IBEM=56 (4.4% of N)
+  AUROC  REA=0.905 ECS=0.872 logprob=0.853 comb=0.922
+  RC-AUC REA=0.117 ECS=0.118 comb=0.116
+  budget 0.05: REA=0.000@0.042  ECS=0.143@0.018  logprob=0.125@0.050  comb=0.143@0.031
+  budget 0.15: REA=0.000@0.134  ECS=0.464@0.130  logprob=0.357@0.149  comb=0.232@0.132
+  thr0.5: ECS on IBEM=0.232 (13/56) FPR=0.078 | comb on IBEM=0.232 same_set=True
+  per-seed acc=0.627/0.586/0.612/0.621/0.613  comb AUROC=0.933/0.903/0.940/0.923/0.918  SD(comb)=0.0126  SD(acc)=0.0141
+  comb-REA AUROC gain +0.017 [+0.004,+0.030] clustered
+  ECE REA: overall 0.068 [0.053,0.087]  hi-conf(n=672) 0.053 [0.034,0.074]
+  ECE comb: overall 0.051 [0.039,0.071]  hi-conf(n=672) 0.064 [0.046,0.086]
+  per-edit zoom          11/56  rate=0.196 CI[0.102,0.324]
+  per-edit swap_labels   23/28  rate=0.821 CI[0.631,0.939]
+  per-edit delete_max     0/10  rate=0.000 CI[0.000,0.308]
+  per-edit offset        11/28  rate=0.393 CI[0.215,0.594]
+  per-edit scale         14/28  rate=0.500 CI[0.306,0.694]
+  numeric 25/56 vs non-numeric 34/84: Fisher p=0.727
+  scale vs offset: p=0.5913 x3=1.0000
+  swap vs numeric pooled: p=0.0011 ; swap rate 0.821 vs numeric 0.446
+  restricted (edited also wrong): zoom=6/50  swap_labels=1/6  delete_max=0/0  offset=10/22  scale=11/23
+  restricted numeric 21/45 vs non-numeric 7/56: p=0.000255
+  difficulty (edited-base, points): zoom=+1.7  swap_labels=-0.5  delete_max=+7.3  offset=+7.4  scale=+2.2
+  ECS reconstruction exact: True (max diff 0.00e+00)
+  leave-one-out det/FPR: -zoom=42.9/9.6  -swap_labels=23.2/5.6  -delete_max=23.2/5.2  -offset=16.1/5.9  -scale=16.1/5.5
+  any-edit 73.2/25.2  all-edit 14.3/1.8  oracle det 73.2 FPR 1.8
+  no residual at all: 15/56 = 26.8% CI[15.8,40.3]
+  CV train-seed Youden(IBEM det - FPR) per t: 0.1:0.107 0.2:0.107 0.3:0.107 0.4:0.284 0.5:0.284 0.6:0.242 0.7:0.502 0.8:0.502 0.9:0.502  -> picks 0.9
+     test seeds t=0.5: IBEM det 20.8% FPR 7.4%
+     test seeds t=0.9: IBEM det 72.9% FPR 25.3%
+  IBEM by family: {'bar': 15, 'log_axis': 13, 'stacked_bar': 9, 'grouped_bar': 7, 'line': 7, 'pie': 5}
+  IBEM by qtype:  {'comparison': 18, 'value_read': 16, 'arithmetic': 12, 'extremum': 10}
+  agg subset (arith|pie): n=397 IBEM%=4.3 ECS<0.5 on IBEM=23.5% REA AUROC=0.911 comb AUROC=0.917 ECS AUROC=0.845
+  arithmetic only: n=222 IBEM%=5.4 ECS<0.5 on IBEM=33.3% (4/12) REA AUROC=0.801 comb AUROC=0.835
+   fam log_axis     N=210 acc=0.44 IBEM%=6.2 ECS<0.5 on IBEM=7/13  AUROC ECS=0.939 comb=0.959 REA=0.931
+   fam bar          N=250 acc=0.67 IBEM%=6.0 ECS<0.5 on IBEM=2/15  AUROC ECS=0.796 comb=0.871 REA=0.858
+   fam grouped_bar  N=161 acc=0.52 IBEM%=4.3 ECS<0.5 on IBEM=2/7  AUROC ECS=0.920 comb=0.935 REA=0.919
+   fam stacked_bar  N=250 acc=0.51 IBEM%=3.6 ECS<0.5 on IBEM=1/9  AUROC ECS=0.869 comb=0.909 REA=0.911
+   fam line         N=237 acc=0.73 IBEM%=3.0 ECS<0.5 on IBEM=1/7  AUROC ECS=0.880 comb=0.919 REA=0.893
+   fam pie          N=175 acc=0.80 IBEM%=2.9 ECS<0.5 on IBEM=0/5  AUROC ECS=0.703 comb=0.928 REA=0.918
+
+######## SEED 0 baselines (primary model)
+  ALL N=300 IBEM=39 AUROC ECS=0.900 logprob=0.711 SC=0.705 SE=0.758 negSE=0.242 REA=0.763
+   budget 0.05: ECS=0.590@0.044  logprob=0.205@0.049  SC=0.179@0.044  SE=0.205@0.049  negSE=0.000@0.000  REA=0.000@0.019
+   budget 0.15: ECS=0.744@0.146  logprob=0.231@0.146  SC=0.231@0.117  SE=0.256@0.121  negSE=0.000@0.000  REA=0.000@0.146
+  NOPIE N=263 IBEM=12 AUROC ECS=0.940 logprob=0.871 SC=0.801 SE=0.882 negSE=0.118 REA=0.899
+   budget 0.05: ECS=0.583@0.040  logprob=0.500@0.045  SC=0.500@0.035  SE=0.583@0.045  negSE=0.000@0.000  REA=0.000@0.020
+   budget 0.15: ECS=0.833@0.146  logprob=0.583@0.146  SC=0.667@0.095  SE=0.667@0.106  negSE=0.000@0.000  REA=0.000@0.065
+
+######## Hand-labeled sample (x7b)
+  ALL: counts {('internvl2', 'affine'): 38, ('qwen7b', 'affine'): 62, ('qwen3b', 'permutation'): 19, ('internvl2', 'permutation'): 12, ('qwen7b', 'permutation'): 18, ('qwen3b', 'affine'): 51}
+    affine: detected 139/151 = 92.1% CI[86.5,95.8]
+    permutation: detected 14/47 = 29.8% CI[17.3,44.9]
+    per model {('internvl2', 'affine'): (34, 38), ('qwen7b', 'affine'): (57, 62), ('qwen3b', 'permutation'): (7, 17), ('internvl2', 'permutation'): (5, 12), ('qwen7b', 'permutation'): (2, 18), ('qwen3b', 'affine'): (48, 51)}
+    constant-answer affine (string-equal under both numeric edits): 11; categorical-with-swap keeping label: 12/47
+  NOPIE: counts {('internvl2', 'affine'): 31, ('qwen7b', 'affine'): 50, ('internvl2', 'permutation'): 8, ('qwen3b', 'affine'): 39, ('qwen3b', 'permutation'): 8, ('qwen7b', 'permutation'): 4}
+    affine: detected 108/120 = 90.0% CI[83.2,94.7]
+    permutation: detected 12/20 = 60.0% CI[36.1,80.9]
+    per model {('internvl2', 'affine'): (27, 31), ('qwen7b', 'affine'): (45, 50), ('internvl2', 'permutation'): (5, 8), ('qwen3b', 'affine'): (36, 39), ('qwen3b', 'permutation'): (5, 8), ('qwen7b', 'permutation'): (2, 4)}
+    constant-answer affine (string-equal under both numeric edits): 7; categorical-with-swap keeping label: 8/20
+
+######## Persistence and repair
+  ALL e1_qwen7b  wrong=230 fit5=93 (40%) fit10=148 (64%) constant=28 flagged=207 repaired=6
+  ALL qwen3b     wrong=410 fit5=163 (40%) fit10=236 (58%) constant=46 flagged=376 repaired=13
+  ALL internvl2  wrong=480 fit5=155 (32%) fit10=226 (47%) constant=46 flagged=436 repaired=12
+  NOPIE e1_qwen7b  wrong=174 fit5=72 (41%) fit10=116 (67%) constant=16 flagged=154 repaired=5
+  NOPIE qwen3b     wrong=318 fit5=131 (41%) fit10=187 (59%) constant=28 flagged=285 repaired=10
+  NOPIE internvl2  wrong=383 fit5=128 (33%) fit10=180 (47%) constant=30 flagged=340 repaired=11
+
+######## Hand-labeled sub-counts (raw strings)
+  ALL: constant affine 12/151; categorical with swap keeping the same answer 15/47
+  NOPIE: constant affine 8/120; categorical with swap keeping the same answer 10/20
+
+######## Extra checks
+  e1_qwen7b: rows=900 unique template_id=900 (equal => 'template-clustered' bootstrap is row-level)
+    ALL: numeric 105/128 vs zoom 13/97 p=9.85e-13 (x3 2.96e-12); vs swap 2/31 p=9.33e-14 (x3 2.8e-13) | unreached IBEM by qtype {'extremum': 19, 'comparison': 6, 'trend_sign': 2, 'value_read': 1}
+    NOPIE: numeric 29/48 vs zoom 12/26 p=0.328 (x3 0.983); vs swap 1/2 p=1 (x3 1) | unreached IBEM by qtype {'extremum': 1, 'value_read': 1}
+  qwen3b: rows=1500 unique template_id=1500 (equal => 'template-clustered' bootstrap is row-level)
+    ALL: numeric 178/208 vs zoom 23/177 p=1.98e-12 (x3 5.94e-12); vs swap 15/52 p=7.24e-13 (x3 2.17e-12) | unreached IBEM by qtype {'trend_sign': 21, 'extremum': 18, 'comparison': 6, 'arithmetic': 2}
+    NOPIE: numeric 45/72 vs zoom 18/45 p=0.0224 (x3 0.0673); vs swap 8/9 p=0.153 (x3 0.459) | unreached IBEM by qtype {'arithmetic': 2, 'extremum': 1}
+  internvl2: rows=1500 unique template_id=1500 (equal => 'template-clustered' bootstrap is row-level)
+    ALL: numeric 159/192 vs zoom 16/160 p=8.42e-13 (x3 2.53e-12); vs swap 32/61 p=5.18e-06 (x3 1.55e-05) | unreached IBEM by qtype {'extremum': 17, 'comparison': 6, 'value_read': 5, 'arithmetic': 5, 'trend_sign': 2}
+    NOPIE: numeric 25/56 vs zoom 11/56 p=0.00807 (x3 0.0242); vs swap 23/28 p=0.00111 (x3 0.00334) | unreached IBEM by qtype {'arithmetic': 5, 'value_read': 5, 'extremum': 3, 'comparison': 2}

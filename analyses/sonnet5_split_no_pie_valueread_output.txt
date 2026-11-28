@@ -1,0 +1,7 @@
+base accuracy: 242/283
+zoom         flag|WRONG base 26/41  flag|CORRECT base 6/242
+swap_labels  flag|WRONG base 1/12  flag|CORRECT base 1/132
+delete_max   flag|WRONG base 2/8  flag|CORRECT base 1/53
+offset       flag|WRONG base 17/28  flag|CORRECT base 7/92
+scale        flag|WRONG base 20/27  flag|CORRECT base 7/93
+ANY edit flags: on wrong 31/41  on correct 21/242

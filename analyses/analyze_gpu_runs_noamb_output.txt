@@ -1,0 +1,42 @@
+============================== A-1 text-over-table cross-check
+  qwen7b: N=779 table-answer accuracy 0.814 (chart accuracy 0.765); agreement 0.685
+    pooled AUROC agree 0.898  ECS 0.931 | within type agree 0.778  ECS 0.828
+    PRIMARY within-type AUROC agree - ECS: -0.050 [-0.161, +0.092]
+    min(REA,agree) 0.924 vs min(REA,ECS) 0.965: -0.041 [-0.059, -0.022]
+    IBEM at 5%: agree 0.000@0.000  ECS 0.538@0.035
+    IBEM at 15%: agree 0.923@0.128  ECS 0.923@0.138
+    by type (n, table acc, chart acc, AUROC agree/ECS): arithmetic 121 0.42 0.28 0.84/0.84 | comparison 226 0.88 0.99 0.69/1.00 | extremum 181 0.77 0.96 0.61/0.52 | trend_sign 41 0.95 1.00 n/a | value_read 210 0.99 0.59 0.98/0.91
+  qwen3b: N=1283 table-answer accuracy 0.712 (chart accuracy 0.712); agreement 0.604
+    pooled AUROC agree 0.856  ECS 0.921 | within type agree 0.758  ECS 0.878
+    PRIMARY within-type AUROC agree - ECS: -0.120 [-0.176, -0.067]
+    min(REA,agree) 0.887 vs min(REA,ECS) 0.951: -0.064 [-0.081, -0.047]
+    IBEM at 5%: agree 0.000@0.000  ECS 0.511@0.045
+    IBEM at 15%: agree 0.000@0.000  ECS 0.622@0.060
+    by type (n, table acc, chart acc, AUROC agree/ECS): arithmetic 222 0.26 0.22 0.81/0.78 | comparison 355 0.84 0.97 0.61/0.94 | extremum 301 0.64 0.87 0.65/0.84 | trend_sign 76 0.88 0.97 0.94/0.99 | value_read 329 0.91 0.56 0.94/0.90
+============================== A-2 power: numeric edits vs zoom on the same invariance-blind errors
+  PRIMARY Qwen2.5-VL-7B, new seeds 5-28: numeric instances 2489, invariance-blind numeric errors 252 (planned >= 177); numeric higher 136, zoom higher 53, ties 63; sign test one-sided p=6.7e-10
+     rates: numeric edits 0.599, zoom 0.349 | scale vs zoom 118/24 p=4.2e-16 | offset vs zoom 54/40 p=0.18
+  secondary: pooled with seeds 0-2: numeric instances 2820, invariance-blind numeric errors 276 (planned >= 177); numeric higher 147, zoom higher 60, ties 69; sign test two-sided p=1.31e-09
+     rates: numeric edits 0.603, zoom 0.359 | scale vs zoom 129/26 p=1.3e-17 | offset vs zoom 56/45 p=0.32
+  secondary qwen3b, new seeds: no outputs, skipped
+  secondary internvl2, new seeds: no outputs, skipped
+============================== A-3 larger offset (delta = mean plotted value)
+  qwen7b: 300 instances; re-run base answer equals original on 1.000
+    PRIMARY numeric IBEM (n=19): big 17, offset+10 8, zoom 11 | big vs zoom 7/1 p=0.07 | big vs +10 10/1 p=0.012
+    false flags on correct answers (n=153): big 31, +10 18 (McNemar 22/9 p=0.029)
+    ECS AUROC with +10 0.931 vs with big offset 0.929; within type 0.828 vs 0.820
+  qwen3b: 491 instances; re-run base answer equals original on 1.000
+    numeric IBEM (n=31): big 25, offset+10 15, zoom 16 | big vs zoom 13/4 p=0.049 | big vs +10 13/3 p=0.021
+    false flags on correct answers (n=227): big 55, +10 40 (McNemar 40/25 p=0.082)
+    ECS AUROC with +10 0.921 vs with big offset 0.921; within type 0.878 vs 0.875
+  internvl2: 491 instances; re-run base answer equals original on 1.000
+    numeric IBEM (n=22): big 14, offset+10 9, zoom 6 | big vs zoom 9/1 p=0.021 | big vs +10 6/1 p=0.12
+    false flags on correct answers (n=163): big 53, +10 39 (McNemar 34/20 p=0.076)
+    ECS AUROC with +10 0.872 vs with big offset 0.877; within type 0.811 vs 0.808
+============================== A-4 answer-only white-box baselines
+  qwen7b: reproduction check, median |teacher-forced - stored| = 0.0190 (all tokens), 0.0763 (no end token); pre-registered threshold 0.01 -> FAIL, analysis stops
+  qwen3b: reproduction check, median |teacher-forced - stored| = 0.0099 (all tokens), 0.0654 (no end token); pre-registered threshold 0.01 -> PASS
+    pooled AUROC value_mean 0.902  value_min 0.885  neg_entropy 0.917  stored_logprob 0.907  ECS 0.921
+    within-type  value_mean 0.833  value_min 0.798  neg_entropy 0.860  stored_logprob 0.833  ECS 0.878
+    within-type answer-only mean logprob - ECS: -0.046 [-0.079, -0.004]
+    rank(REA^ECS) 0.950 vs rank(REA^answer-only logprob) 0.936: +0.014 [+0.002, +0.025]

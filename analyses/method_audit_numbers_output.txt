@@ -1,0 +1,55 @@
+mean |G| over seeds 0-2 (released primary-model set): 2.587  (all five seeds give the same to 3 d.p.)
+
+== e1_qwen7b  REA levels: [0.0, 0.1429, 0.2857, 0.4286, 0.5714, 0.7143, 0.8571, 1.0]
+  zoom                              13/60  rate=0.217 CI[0.121,0.342]
+  swap                               2/31  rate=0.065 CI[0.008,0.214]
+  delete_max                         4/24  rate=0.167 CI[0.047,0.374]
+  offset (no difference)            10/21  rate=0.476 CI[0.257,0.702]
+  offset on difference = identity    1/6   rate=0.167 CI[0.004,0.641]
+  scale                             20/27  rate=0.741 CI[0.537,0.889]
+  numeric 30/48 vs zoom: p=2.53e-05 x3=7.58e-05 | vs swap: p=3.49e-07 x3=1.05e-06 | scale vs offset p=0.077 x3=0.232
+  restriction: zoom (13, 60)->(12, 59) swap (2, 31)->(0, 29) delete (4, 24)->(4, 4) offset (10, 21)->(9, 19) scale (20, 27)->(19, 26)
+     numeric vs non-numeric 30/48 vs 15/91 p=9e-08 -> 28/45 vs 12/88 p=1.7e-08
+  difficulty all offset: +8.9 points
+  difficulty offset no-diff: +10.4 points
+
+== qwen3b  REA levels: [0.0, 0.1429, 0.2857, 0.4286, 0.5714, 0.7143, 0.8571, 1.0]
+  zoom                              23/114 rate=0.202 CI[0.132,0.287]
+  swap                              15/52  rate=0.288 CI[0.171,0.431]
+  delete_max                        11/33  rate=0.333 CI[0.180,0.518]
+  offset (no difference)            20/36  rate=0.556 CI[0.381,0.721]
+  offset on difference = identity    0/5   rate=0.000 CI[0.000,0.522]
+  scale                             32/41  rate=0.780 CI[0.624,0.894]
+  numeric 52/77 vs zoom: p=7.4e-11 x3=2.22e-10 | vs swap: p=2.86e-05 x3=8.57e-05 | scale vs offset p=0.051 x3=0.153
+  restriction: zoom (23, 114)->(20, 111) swap (15, 52)->(0, 37) delete (11, 33)->(11, 11) offset (20, 36)->(17, 32) scale (32, 41)->(30, 39)
+     numeric vs non-numeric 52/77 vs 38/166 p=3.9e-11 -> 47/71 vs 20/148 p=1.2e-12
+  difficulty all offset: +3.6 points
+  difficulty offset no-diff: +4.3 points
+
+== internvl2  REA levels: [0.0, 0.1429, 0.2857, 0.4286, 0.5714, 0.7143, 0.8571, 1.0]
+  zoom                              16/96  rate=0.167 CI[0.098,0.256]
+  swap                              32/61  rate=0.525 CI[0.393,0.654]
+  delete_max                         7/34  rate=0.206 CI[0.087,0.379]
+  offset (no difference)            12/25  rate=0.480 CI[0.278,0.687]
+  offset on difference = identity    3/7   rate=0.429 CI[0.099,0.816]
+  scale                             16/32  rate=0.500 CI[0.319,0.681]
+  numeric 28/57 vs zoom: p=3.46e-05 x3=0.000104 | vs swap: p=0.854 x3=1 | scale vs offset p=1.000 x3=1.000
+  restriction: zoom (16, 96)->(9, 88) swap (32, 61)->(4, 33) delete (7, 34)->(7, 7) offset (12, 25)->(11, 19) scale (16, 32)->(13, 27)
+     numeric vs non-numeric 28/57 vs 48/157 p=0.015 -> 24/46 vs 13/121 p=5.1e-08
+  difficulty all offset: +7.0 points
+  difficulty offset no-diff: +8.3 points
+
+== persistence / repair, pie value_read and difference questions excluded
+  e1_qwen7b  wrong=155 fit5=62 (40%) fit10=104 (67%) constant=11 flagged=137 repaired=6
+  qwen3b     wrong=281 fit5=114 (41%) fit10=172 (61%) constant=21 flagged=255 repaired=13
+  internvl2  wrong=345 fit5=114 (33%) fit10=170 (49%) constant=24 flagged=312 repaired=12
+
+== Claude Sonnet 5 (seed 0)
+  base accuracy 242/283
+  zoom                         wrong 26/41  correct 6/242
+  swap_labels                  wrong 1/12  correct 1/132
+  delete_max                   wrong 2/8  correct 1/53
+  offset                       wrong 14/21  correct 6/86
+  offset(difference=identity)  wrong 3/7  correct 1/6
+  scale                        wrong 20/27  correct 7/93
+  ANY edit: wrong 31/41  correct 21/242
